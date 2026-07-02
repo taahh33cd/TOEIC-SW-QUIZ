@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC Speaking-Writing – Tiếng Việt</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1a1030;--purple:#5b3a9e;--accent:#e8a020;--gold:#f5c842;
+    --light:#f3effa;--green:#1db87a;--red:#e83a3a;--gray:#8a80a0;--border:#e0d8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  button{-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:inherit}
+  body{font-family:'Be Vietnam Pro',sans-serif;background:linear-gradient(135deg,#1a1030 0%,#5b3a9e 50%,#1a1030 100%);min-height:100vh;color:var(--navy);overflow-x:hidden}
+  .screen{display:none;min-height:100vh;padding:20px}
+  .screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  /* HOME */
+  #home{background:none;text-align:center;gap:30px}
+  .logo-badge{display:inline-block;background:var(--accent);color:var(--navy);font-weight:800;font-size:13px;letter-spacing:3px;padding:6px 18px;border-radius:20px;text-transform:uppercase;margin-bottom:10px}
+  #home h1{font-family:'Playfair Display',serif;font-size:clamp(32px,6vw,58px);color:white;line-height:1.15;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+  #home h1 span{color:var(--gold)}
+  #home p{color:rgba(255,255,255,.75);font-size:16px;max-width:560px;line-height:1.7}
+  .btn-primary{background:var(--accent);color:var(--navy);border:none;padding:16px 40px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(232,160,32,.4)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(232,160,32,.55)}
+  .btn-secondary{background:rgba(255,255,255,.12);color:white;border:2px solid rgba(255,255,255,.3);padding:14px 32px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;transition:all .25s}
+  .btn-secondary:hover{background:rgba(255,255,255,.2)}
+  .home-buttons{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .stats-row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .stat-item{text-align:center;color:white}
+  .stat-item .num{font-size:26px;font-weight:800;color:var(--gold);display:block}
+  .stat-item .lbl{font-size:11px;opacity:.7;letter-spacing:1px}
+  /* QUIZ */
+  #quiz{background:var(--light);justify-content:flex-start;padding:0}
+  .quiz-header{width:100%;background:var(--navy);padding:18px 30px;display:flex;align-items:center;justify-content:space-between;color:white;position:sticky;top:0;z-index:10}
+  .quiz-header .logo{font-weight:800;font-size:17px;color:var(--gold)}
+  .progress-bar-wrap{flex:1;margin:0 24px;background:rgba(255,255,255,.15);border-radius:10px;height:8px;overflow:hidden}
+  .progress-bar-fill{height:100%;background:var(--gold);border-radius:10px;transition:width .4s ease}
+  .q-counter{font-size:14px;font-weight:600;white-space:nowrap}
+  .quiz-body{width:100%;max-width:700px;margin:40px auto;padding:0 20px 60px;flex:1;display:flex;flex-direction:column;gap:24px}
+  .quiz-section-badge{display:inline-block;background:var(--purple);color:white;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .question-card{background:white;border-radius:20px;padding:32px;box-shadow:0 4px 24px rgba(26,16,48,.08);animation:slideUp .35s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .q-text{font-size:19px;font-weight:700;color:var(--navy);line-height:1.5;margin-bottom:24px}
+  .options{display:flex;flex-direction:column;gap:12px}
+  .option{padding:14px 20px;border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:border-color .18s,background .18s;font-size:15px;font-weight:500 !important;color:var(--navy);text-align:left;background:white;display:flex;align-items:center;gap:12px}
+  .option *{font-weight:500 !important}
+  .option:hover:not(:disabled){border-color:var(--purple);background:#f6f2fc}
+  .option .opt-letter{width:32px;height:32px;border-radius:50%;background:var(--light);display:flex;align-items:center;justify-content:center;font-weight:700 !important;font-size:13px;flex-shrink:0;transition:all .18s}
+  .option.correct{border-color:var(--green);background:#e8faf3}
+  .option.correct .opt-letter{background:var(--green);color:white}
+  .option.wrong{border-color:var(--red);background:#fdf0f0}
+  .option.wrong .opt-letter{background:var(--red);color:white}
+  .option:disabled{cursor:default}
+  .explanation{margin-top:16px;padding:14px 18px;background:#f6f2fc;border-left:4px solid var(--purple);border-radius:0 10px 10px 0;font-size:14px;color:var(--purple);line-height:1.6}
+  .nav-row{display:flex;justify-content:flex-end}
+  .btn-next{background:var(--navy);color:white;border:none;padding:14px 32px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:none}
+  .btn-next.show{display:block}
+  /* QUIZ RESULT */
+  #quiz-result{background:var(--light);text-align:center;gap:24px}
+  .result-card{background:white;border-radius:24px;padding:48px 40px;max-width:520px;width:100%;box-shadow:0 8px 40px rgba(26,16,48,.1)}
+  .score-ring{width:140px;height:140px;border-radius:50%;background:conic-gradient(var(--green) 0%,var(--green) calc(var(--pct)*1%),var(--border) calc(var(--pct)*1%));display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative}
+  .score-ring::before{content:'';position:absolute;width:112px;height:112px;background:white;border-radius:50%}
+  .score-num{font-size:32px;font-weight:800;color:var(--navy);position:relative;z-index:1}
+  .result-title{font-size:26px;font-weight:800;color:var(--navy);margin-bottom:8px}
+  .result-sub{color:var(--gray);font-size:15px;margin-bottom:32px;line-height:1.6}
+  .result-buttons{display:flex;flex-direction:column;gap:12px}
+  .btn-test{background:linear-gradient(135deg,var(--purple),#7a4fd0);color:white;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 6px 20px rgba(91,58,158,.3)}
+  .btn-test:hover{transform:translateY(-2px)}
+  /* TEST */
+  #test{background:#f7f4fc;justify-content:flex-start;padding:0}
+  .test-header{width:100%;background:var(--navy);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;color:white;position:sticky;top:0;z-index:100;gap:16px;flex-wrap:wrap}
+  .test-logo{font-weight:800;font-size:15px;color:var(--gold)}
+  .test-progress-lbl{font-size:13px;font-weight:600;background:rgba(255,255,255,.1);padding:8px 16px;border-radius:50px}
+  .test-layout{display:flex;width:100%;max-width:1100px;margin:0 auto;min-height:calc(100vh - 64px)}
+  .test-sidebar{width:230px;flex-shrink:0;background:white;border-right:1px solid var(--border);padding:20px 16px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+  .sidebar-group{margin-bottom:18px}
+  .sidebar-group h4{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .sidebar-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;cursor:pointer;transition:background .15s}
+  .sidebar-item:hover{background:var(--light)}
+  .sidebar-item.done{color:var(--green)}
+  .sidebar-item .dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0}
+  .sidebar-item.done .dot{background:var(--green)}
+  .sidebar-item.current{background:var(--light);color:var(--purple)}
+  .test-main{flex:1;padding:30px 30px 60px;overflow-y:auto;max-height:calc(100vh - 64px)}
+  .section-banner{background:linear-gradient(135deg,var(--navy),var(--purple));color:white;padding:28px;border-radius:18px;margin-bottom:24px;text-align:center}
+  .section-banner .icon{font-size:36px;margin-bottom:8px}
+  .section-banner h2{font-size:24px;font-weight:800;margin-bottom:6px}
+  .section-banner p{font-size:14px;opacity:.85;line-height:1.6;max-width:480px;margin:0 auto}
+  .task-header{background:white;border:2px solid var(--border);padding:22px 26px;border-radius:16px;margin-bottom:20px}
+  .task-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--purple);margin-bottom:6px}
+  .task-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:8px}
+  .task-desc{font-size:14px;color:var(--gray);line-height:1.6;margin-bottom:10px}
+  .task-tags{display:flex;gap:8px;flex-wrap:wrap}
+  .task-tag{background:var(--light);color:var(--purple);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600}
+  .practice-card{background:white;border-radius:18px;padding:26px;margin-bottom:20px;box-shadow:0 2px 16px rgba(26,16,48,.06)}
+  .pc-num{font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+  .pc-prompt{font-size:16px;font-weight:600;color:var(--navy);line-height:1.7;margin-bottom:16px;white-space:pre-line}
+  .pc-passage{background:var(--light);border-radius:12px;padding:16px 20px;font-size:14px;line-height:1.8;margin-bottom:16px;white-space:pre-line}
+  .timer-widget{display:flex;align-items:center;gap:16px;background:var(--light);border-radius:14px;padding:16px 20px;margin-bottom:16px}
+  .timer-circle{width:60px;height:60px;border-radius:50%;background:white;border:4px solid var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--purple);flex-shrink:0}
+  .timer-circle.urgent{border-color:var(--red);color:var(--red)}
+  .timer-info{flex:1}
+  .timer-phase{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:2px}
+  .timer-hint{font-size:12px;color:var(--gray)}
+  .timer-startbtn{background:var(--purple);color:white;border:none;padding:10px 24px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer}
+  .timer-startbtn:disabled{opacity:.4;cursor:default}
+  .idea-box{width:100%;min-height:100px;border:2px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;font-family:inherit;resize:vertical;color:var(--navy);transition:border-color .18s}
+  .idea-box:focus{outline:none;border-color:var(--purple)}
+  .idea-box:disabled{background:#f7f7f7;color:var(--gray)}
+  .idea-label{font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:block}
+  .tip-box{background:#fff8e8;border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 18px;font-size:13px;color:#8a6210;line-height:1.6;margin-top:14px}
+  .task-next-btn{background:var(--navy);color:white;border:none;padding:12px 28px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px}
+  .task-next-btn:disabled{opacity:.35;cursor:default}
+  .writing-imgword{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .word-chip{background:var(--navy);color:white;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700}
+  .reviewed-btn{background:var(--green);color:white;border:none;padding:12px 28px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer}
+  /* FLOATING PROGRESS */
+  .floating-progress{position:fixed;bottom:20px;right:20px;background:var(--navy);color:white;border-radius:50px;padding:12px 20px;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:50}
+  /* RESULT */
+  #test-result{background:var(--light);padding:40px 20px;gap:24px;justify-content:flex-start;align-items:center;overflow-y:auto}
+  .big-result{background:white;border-radius:24px;padding:44px 40px;max-width:640px;width:100%;box-shadow:0 8px 40px rgba(26,16,48,.1);text-align:center}
+  .completion-ring{width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--purple) 0%,var(--purple) calc(var(--pct)*1%),var(--border) calc(var(--pct)*1%));display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative}
+  .completion-ring::before{content:'';position:absolute;width:120px;height:120px;background:white;border-radius:50%}
+  .completion-num{font-size:26px;font-weight:800;color:var(--navy);position:relative;z-index:1}
+  .skill-breakdown{display:flex;gap:20px;justify-content:center;margin:24px 0;flex-wrap:wrap}
+  .skill-part{background:var(--light);border-radius:14px;padding:18px 26px;text-align:center;min-width:130px}
+  .skill-part .sp-num{font-size:24px;font-weight:800;color:var(--navy)}
+  .skill-part .sp-lbl{font-size:13px;color:var(--gray);margin-top:4px}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-box{background:white;border-radius:20px;padding:36px 32px;max-width:400px;width:100%;text-align:center;box-shadow:0 12px 48px rgba(0,0,0,.25)}
+  .modal-box h3{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:10px}
+  .modal-box p{font-size:15px;color:var(--gray);line-height:1.6;margin-bottom:24px}
+  .modal-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .modal-confirm{background:var(--accent);color:var(--navy);border:none;padding:12px 28px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer}
+  .modal-cancel{background:var(--light);color:var(--navy);border:2px solid var(--border);padding:12px 28px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer}
+  @media(max-width:760px){.test-sidebar{display:none}.test-main{padding:16px 16px 60px}.big-result{padding:30px 20px}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="logo-badge">🎤✍️ TOEIC Speaking-Writing</div>
+  <h1>Luyện tập <span>TOEIC S&W</span><br>bằng tiếng Việt</h1>
+  <p>Hiểu rõ cấu trúc bài thi TOEIC Speaking-Writing qua quiz kiến thức, rồi trải nghiệm mô phỏng đầy đủ 9 task – tất cả bằng tiếng Việt để bạn nắm chắc format trước khi luyện tiếng Anh thật!</p>
+  <div class="stats-row">
+    <div class="stat-item"><span class="num">18</span><span class="lbl">Câu quiz</span></div>
+    <div class="stat-item"><span class="num">11</span><span class="lbl">Câu Speaking</span></div>
+    <div class="stat-item"><span class="num">8</span><span class="lbl">Câu Writing</span></div>
+    <div class="stat-item"><span class="num">80'</span><span class="lbl">Tổng thời gian</span></div>
+  </div>
+  <div class="home-buttons">
+    <button class="btn-primary" onclick="startQuiz()">▶ Bắt đầu Quiz kiến thức</button>
+    <button class="btn-secondary" onclick="startTest()">🎯 Vào thẳng bài thực hành</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="logo">S&W Quiz</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div class="q-counter" id="q-counter">1 / 18</div>
+  </div>
+  <div class="quiz-body">
+    <div id="quiz-section-badge" class="quiz-section-badge"></div>
+    <div class="question-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="explanation" id="explanation" style="display:none"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Tiếp theo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ RESULT -->
+<div id="quiz-result" class="screen">
+  <div class="result-card">
+    <div class="score-ring" id="score-ring"><div class="score-num" id="score-num"></div></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-buttons">
+      <button class="btn-test" onclick="startTest()">🚀 Vào bài thực hành mô phỏng</button>
+      <button class="btn-secondary" style="width:100%" onclick="startQuiz()">🔄 Làm lại Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEST -->
+<div id="test" class="screen">
+  <div class="test-header">
+    <div class="test-logo">TOEIC S&W Mô phỏng</div>
+    <div class="test-progress-lbl" id="test-progress-lbl">0/19 mục hoàn thành</div>
+  </div>
+  <div class="test-layout">
+    <div class="test-sidebar" id="test-sidebar"></div>
+    <div class="test-main" id="test-main"></div>
+  </div>
+</div>
+
+<!-- TEST RESULT -->
+<div id="test-result" class="screen">
+  <div class="big-result" id="big-result"></div>
+</div>
+
+<script>
+// ===================== QUIZ DATA (18 câu) =====================
+const quizQuestions=[
+  {section:"Tổng quan",q:"Bài thi TOEIC Speaking có tổng cộng bao nhiêu câu hỏi?",opts:["8 câu","11 câu","15 câu","20 câu"],answer:1,explain:"TOEIC Speaking gồm 11 câu hỏi, chia thành 6 dạng task khác nhau."},
+  {section:"Tổng quan",q:"Bài thi TOEIC Writing có tổng cộng bao nhiêu câu hỏi?",opts:["5 câu","6 câu","8 câu","10 câu"],answer:2,explain:"TOEIC Writing gồm 8 câu hỏi, chia thành 3 dạng task khác nhau."},
+  {section:"Thời gian",q:"Bài thi TOEIC Speaking kéo dài khoảng bao lâu?",opts:["10 phút","20 phút","30 phút","45 phút"],answer:1,explain:"TOEIC Speaking kéo dài khoảng 20 phút, làm trên máy tính có headset."},
+  {section:"Thời gian",q:"Bài thi TOEIC Writing kéo dài khoảng bao lâu?",opts:["30 phút","45 phút","60 phút","90 phút"],answer:2,explain:"TOEIC Writing kéo dài 60 phút, bao gồm cả thời gian gõ máy."},
+  {section:"Số lượng task",q:"TOEIC Speaking được chia thành mấy dạng task (loại câu hỏi)?",opts:["3 task","4 task","5 task","6 task"],answer:3,explain:"TOEIC Speaking có 6 task: Đọc to đoạn văn, Mô tả tranh, Trả lời câu hỏi, Trả lời dựa trên thông tin, Đề xuất giải pháp, Bày tỏ quan điểm."},
+  {section:"Số lượng task",q:"TOEIC Writing được chia thành mấy dạng task (loại câu hỏi)?",opts:["2 task","3 task","4 task","5 task"],answer:1,explain:"TOEIC Writing có 3 task: Viết câu dựa trên hình, Trả lời email, Viết bài luận quan điểm."},
+  {section:"Thang điểm",q:"Điểm tối đa cho mỗi kỹ năng Speaking và Writing là bao nhiêu?",opts:["100 điểm mỗi kỹ năng","200 điểm mỗi kỹ năng","495 điểm mỗi kỹ năng","990 điểm cho cả 2 kỹ năng"],answer:1,explain:"Speaking và Writing được chấm riêng biệt, mỗi kỹ năng tối đa 200 điểm, theo thang năng lực (proficiency level), không cộng chung như Nghe-Đọc."},
+  {section:"Task 1: Đọc to đoạn văn",q:"Task 'Đọc to đoạn văn' (Read a text aloud) gồm mấy câu?",opts:["1 câu","2 câu","3 câu","4 câu"],answer:1,explain:"Đây là Câu 1-2: thí sinh đọc to 2 đoạn văn ngắn (thông báo, quảng cáo...). Mỗi câu có 45 giây chuẩn bị và 45 giây đọc."},
+  {section:"Task 2: Mô tả tranh",q:"Task 'Mô tả tranh' (Describe a picture) có thời gian chuẩn bị và trả lời là bao nhiêu?",opts:["15 giây CB – 30 giây TL","30 giây CB – 45 giây TL","45 giây CB – 60 giây TL","1 phút CB – 1 phút TL"],answer:1,explain:"Câu 3: thí sinh có 30 giây chuẩn bị và 45 giây để mô tả chi tiết một bức tranh cho trước."},
+  {section:"Task 3: Trả lời câu hỏi",q:"Task 'Trả lời câu hỏi' (Respond to questions) là các câu số mấy?",opts:["Câu 1-3","Câu 4-6","Câu 7-9","Câu 10-11"],answer:1,explain:"Câu 4-6: thí sinh nghe 3 câu hỏi về chủ đề quen thuộc (như phỏng vấn nhanh) và trả lời ngay với thời gian chuẩn bị rất ngắn (3 giây)."},
+  {section:"Task 3: Trả lời câu hỏi",q:"Trong task Trả lời câu hỏi (Câu 4-6), thời gian trả lời cho câu cuối (Câu 6) là bao lâu?",opts:["15 giây","30 giây","45 giây","60 giây"],answer:1,explain:"Câu 4 và 5 có 15 giây trả lời, riêng Câu 6 có 30 giây trả lời vì thường yêu cầu ý kiến chi tiết hơn."},
+  {section:"Task 4: Trả lời dựa trên thông tin",q:"Task 'Trả lời dựa trên thông tin cung cấp' (Câu 7-9) có đặc điểm gì khác biệt?",opts:["Không có tài liệu tham khảo","Thí sinh được xem một bảng thông tin/lịch trình trước khi trả lời","Chỉ cần trả lời Có/Không","Không giới hạn thời gian trả lời"],answer:1,explain:"Câu 7-9: thí sinh được cung cấp một bảng thông tin (lịch trình, thực đơn, chương trình...) và phải trả lời câu hỏi dựa trên thông tin đó."},
+  {section:"Task 5: Đề xuất giải pháp",q:"Task 'Đề xuất giải pháp' (Propose a solution – Câu 10) có thời gian chuẩn bị và trả lời là bao nhiêu?",opts:["15 giây CB – 30 giây TL","30 giây CB – 45 giây TL","45 giây CB – 60 giây TL","60 giây CB – 90 giây TL"],answer:2,explain:"Câu 10: thí sinh nghe một tin nhắn thoại nêu vấn đề, có 45 giây chuẩn bị và 60 giây để đề xuất giải pháp."},
+  {section:"Task 6: Bày tỏ quan điểm",q:"Task 'Bày tỏ quan điểm' (Express an opinion – Câu 11) yêu cầu gì?",opts:["Mô tả một bức tranh","Đọc to một đoạn văn","Nêu và bảo vệ quan điểm cá nhân về một chủ đề","Tóm tắt một đoạn hội thoại"],answer:2,explain:"Câu 11 (câu cuối): thí sinh có 15 giây chuẩn bị và 60 giây để trình bày quan điểm cá nhân về một chủ đề, có lý do và ví dụ minh họa."},
+  {section:"Task 1 Writing: Viết câu",q:"Task 'Viết câu dựa trên hình' (Write a sentence based on a picture) gồm mấy câu và yêu cầu gì?",opts:["3 câu – dùng 1 từ cho trước","5 câu – dùng 2 từ/cụm từ cho trước","5 câu – tự do sáng tạo","8 câu – dùng 3 từ cho trước"],answer:1,explain:"Câu 1-5: thí sinh viết 1 câu hoàn chỉnh mô tả bức tranh, bắt buộc sử dụng đúng 2 từ/cụm từ được cho sẵn. Tổng thời gian 8 phút cho 5 câu."},
+  {section:"Task 2 Writing: Trả lời email",q:"Task 'Trả lời email' (Respond to a written request) là các câu số mấy và có thời gian bao lâu?",opts:["Câu 1-2, 5 phút mỗi câu","Câu 6-7, 10 phút mỗi câu","Câu 6-8, 15 phút mỗi câu","Câu 7-8, 20 phút mỗi câu"],answer:1,explain:"Câu 6-7: thí sinh đọc 1 email và viết email trả lời, có 10 phút cho mỗi câu. Cần đáp ứng đầy đủ các yêu cầu trong email gốc."},
+  {section:"Task 3 Writing: Bài luận",q:"Task 'Viết bài luận quan điểm' (Câu 8) có thời gian làm bài là bao lâu?",opts:["15 phút","20 phút","30 phút","45 phút"],answer:2,explain:"Câu 8 (câu cuối, cũng là câu khó nhất): thí sinh có 30 phút để viết một bài luận trình bày và bảo vệ quan điểm cá nhân, thường yêu cầu tối thiểu 300 từ."},
+  {section:"Hình thức thi",q:"Bài thi TOEIC Speaking-Writing được thực hiện như thế nào?",opts:["Viết tay hoàn toàn trên giấy","Làm trên máy tính, Speaking thu âm qua headset, Writing gõ trực tiếp","Phỏng vấn trực tiếp với giám khảo","Làm bài trắc nghiệm trên giấy"],answer:1,explain:"Cả 2 kỹ năng đều làm trên máy tính tại trung tâm khảo thí: Speaking thu âm câu trả lời qua headset/micro, Writing gõ câu trả lời trực tiếp trên bàn phím."}
+];
+
+// ===================== SPEAKING TASKS (11 câu / 6 task) =====================
+const speakingTasks=[
+  {id:"S1",name:"Đọc to đoạn văn",section:"speaking",
+   desc:"Đọc to đoạn văn bản được cung cấp (thông báo, quảng cáo, tin tức...) một cách rõ ràng và tự nhiên.",
+   tags:["2 câu","45s CB / 45s TL mỗi câu"],
+   questions:[
+    {prompt:"[Đề thật: bạn sẽ đọc to đoạn văn này qua micro]\n\nĐoạn văn cần đọc:\n\"Kính chào quý khách đã đến với Trung tâm mua sắm Đông Đô. Hôm nay chúng tôi có chương trình giảm giá đặc biệt lên đến 50% cho tất cả mặt hàng thời trang tại tầng 2. Chương trình chỉ áp dụng đến hết ngày Chủ Nhật. Quý khách vui lòng xuất trình thẻ thành viên tại quầy thu ngân để được hưởng ưu đãi thêm.\"",
+     prep:45,resp:45,type:"read"},
+    {prompt:"[Đề thật: bạn sẽ đọc to đoạn văn này qua micro]\n\nĐoạn văn cần đọc:\n\"Chào mừng quý vị đến với buổi hội thảo về Xu hướng Công nghệ 2026. Chương trình hôm nay gồm 3 phiên thảo luận chính, bắt đầu lúc 9 giờ sáng tại Hội trường A. Xin quý vị vui lòng tắt chuông điện thoại và giữ trật tự trong suốt buổi hội thảo. Cảm ơn quý vị đã tham dự.\"",
+     prep:45,resp:45,type:"read"}
+  ]},
+  {id:"S2",name:"Mô tả tranh",section:"speaking",
+   desc:"Quan sát kỹ bức tranh và mô tả chi tiết những gì đang diễn ra: người, vật, hoạt động, bối cảnh.",
+   tags:["1 câu","30s CB / 45s TL"],
+   questions:[
+    {prompt:"[Hình ảnh: Một văn phòng mở với nhiều nhân viên đang làm việc tại bàn máy tính, một số người đang trò chuyện gần máy pha cà phê, ánh sáng tự nhiên từ cửa sổ lớn]\n\nHãy mô tả chi tiết bức tranh này: có bao nhiêu người, họ đang làm gì, không gian xung quanh như thế nào.",
+     prep:30,resp:45,type:"describe"}
+  ]},
+  {id:"S3",name:"Trả lời câu hỏi",section:"speaking",
+   desc:"Nghe 3 câu hỏi liên quan đến một chủ đề quen thuộc (như một cuộc phỏng vấn nhanh) và trả lời ngay, gần như không có thời gian chuẩn bị.",
+   tags:["3 câu","3s CB / 15-30s TL"],
+   questions:[
+    {prompt:"Chủ đề: Thói quen mua sắm\n\nCâu hỏi 1: Bạn thường đi mua sắm ở đâu? Siêu thị, chợ hay mua online?",prep:3,resp:15,type:"qa"},
+    {prompt:"Chủ đề: Thói quen mua sắm\n\nCâu hỏi 2: Bạn thường đi mua sắm cùng ai?",prep:3,resp:15,type:"qa"},
+    {prompt:"Chủ đề: Thói quen mua sắm\n\nCâu hỏi 3: Hãy mô tả lần mua sắm gần đây nhất của bạn — bạn đã mua gì và tại sao?",prep:3,resp:30,type:"qa"}
+  ]},
+  {id:"S4",name:"Trả lời dựa trên thông tin cung cấp",section:"speaking",
+   desc:"Xem một bảng thông tin (lịch trình, thực đơn, chương trình sự kiện...) rồi trả lời 3 câu hỏi dựa trên thông tin đó.",
+   tags:["3 câu","3s CB / 15-30s TL","Có bảng thông tin"],
+   questions:[
+    {passage:"📅 LỊCH HỘI THẢO KỸ NĂNG MỀM\n\n09:00 – 10:00: Kỹ năng giao tiếp (Phòng A)\n10:15 – 11:15: Kỹ năng thuyết trình (Phòng B)\n11:30 – 12:30: Kỹ năng làm việc nhóm (Phòng A)\n14:00 – 15:30: Workshop thực hành (Phòng C)\n\nLưu ý: Người tham dự cần đăng ký trước qua email tổ chức trước ngày 10.",
+     prompt:"Câu hỏi 1: Buổi hội thảo về Kỹ năng thuyết trình diễn ra vào lúc mấy giờ và ở phòng nào?",prep:3,resp:15,type:"info"},
+    {passage:"📅 LỊCH HỘI THẢO KỸ NĂNG MỀM\n\n09:00 – 10:00: Kỹ năng giao tiếp (Phòng A)\n10:15 – 11:15: Kỹ năng thuyết trình (Phòng B)\n11:30 – 12:30: Kỹ năng làm việc nhóm (Phòng A)\n14:00 – 15:30: Workshop thực hành (Phòng C)\n\nLưu ý: Người tham dự cần đăng ký trước qua email tổ chức trước ngày 10.",
+     prompt:"Câu hỏi 2: Tôi muốn đăng ký tham dự, tôi cần làm gì và trước thời hạn nào?",prep:3,resp:15,type:"info"},
+    {passage:"📅 LỊCH HỘI THẢO KỸ NĂNG MỀM\n\n09:00 – 10:00: Kỹ năng giao tiếp (Phòng A)\n10:15 – 11:15: Kỹ năng thuyết trình (Phòng B)\n11:30 – 12:30: Kỹ năng làm việc nhóm (Phòng A)\n14:00 – 15:30: Workshop thực hành (Phòng C)\n\nLưu ý: Người tham dự cần đăng ký trước qua email tổ chức trước ngày 10.",
+     prompt:"Câu hỏi 3: Nếu tôi chỉ có thể tham dự buổi chiều, tôi nên đến lúc mấy giờ và sẽ tham gia hoạt động gì? Hãy giải thích chi tiết lịch trình buổi sáng tôi sẽ bỏ lỡ.",prep:3,resp:30,type:"info"}
+  ]},
+  {id:"S5",name:"Đề xuất giải pháp",section:"speaking",
+   desc:"Nghe một tin nhắn thoại (voicemail) trình bày một vấn đề/khó khăn, sau đó đưa ra giải pháp phù hợp.",
+   tags:["1 câu","45s CB / 60s TL"],
+   questions:[
+    {prompt:"[Tin nhắn thoại từ đồng nghiệp]\n\n\"Chào bạn, mình là Lan bên phòng Marketing. Mình gọi để báo là buổi chụp ảnh sản phẩm cho chiến dịch quảng cáo tuần sau bị hoãn vì nhiếp ảnh gia đột nhiên báo bận. Sự kiện ra mắt sản phẩm thì vẫn diễn ra đúng lịch, mà không có hình ảnh thì không kịp làm banner quảng cáo. Bạn có thể giúp mình nghĩ cách giải quyết được không? Cảm ơn bạn nhiều!\"\n\nHãy đề xuất giải pháp cho vấn đề trên.",
+     prep:45,resp:60,type:"solution"}
+  ]},
+  {id:"S6",name:"Bày tỏ quan điểm",section:"speaking",
+   desc:"Trình bày và bảo vệ quan điểm cá nhân về một chủ đề, có lý do và ví dụ cụ thể minh họa.",
+   tags:["1 câu","15s CB / 60s TL"],
+   questions:[
+    {prompt:"Một số người cho rằng làm việc từ xa (work from home) hiệu quả hơn làm việc tại văn phòng, trong khi những người khác lại cho rằng làm việc tại văn phòng tốt hơn vì có sự tương tác trực tiếp.\n\nBạn đồng ý với quan điểm nào hơn? Hãy nêu lý do và ví dụ cụ thể để bảo vệ quan điểm của mình.",
+     prep:15,resp:60,type:"opinion"}
+  ]}
+];
+
+// ===================== WRITING TASKS (8 câu / 3 task) - chỉ xem đề + gợi ý =====================
+const writingTasks=[
+  {id:"W1",name:"Viết câu dựa trên hình",section:"writing",
+   desc:"Quan sát bức tranh và viết MỘT câu hoàn chỉnh mô tả tranh, bắt buộc sử dụng đúng 2 từ/cụm từ cho sẵn.",
+   tags:["5 câu","8 phút cho cả 5 câu","Dùng 2 từ cho trước"],
+   questions:[
+    {image:"[Hình ảnh: Một người đàn ông đang tưới cây trong vườn vào buổi sáng]",words:["water","garden"],
+     tip:"💡 Gợi ý: Kết hợp 2 từ cho trước thành 1 câu đơn giản, đúng ngữ pháp. Ví dụ cấu trúc: 'A man is watering plants in the garden.' Chú ý thì (thường là hiện tại tiếp diễn cho hành động đang diễn ra), chủ ngữ - động từ - tân ngữ rõ ràng."},
+    {image:"[Hình ảnh: Hai đồng nghiệp đang bắt tay nhau sau một cuộc họp thành công]",words:["agreement","sign"],
+     tip:"💡 Gợi ý: Chú ý nghĩa của từ 'sign' có thể là động từ (ký) hoặc danh từ (dấu hiệu) — chọn nghĩa phù hợp ngữ cảnh. Ví dụ: 'The two colleagues sign an agreement after the meeting.'"},
+    {image:"[Hình ảnh: Một chiếc xe buýt đang dừng đón khách tại trạm xe buýt đông người]",words:["passengers","wait"],
+     tip:"💡 Gợi ý: Câu có thể ở dạng chủ động hoặc bị động. Ví dụ: 'Several passengers wait at the bus stop.' Nhớ đúng dạng của động từ theo chủ ngữ số nhiều/số ít."},
+    {image:"[Hình ảnh: Một đầu bếp đang chuẩn bị món ăn trong nhà bếp nhà hàng]",words:["chef","prepare"],
+     tip:"💡 Gợi ý: Đây là hành động đang diễn ra tại thời điểm chụp ảnh nên nên dùng thì hiện tại tiếp diễn. Ví dụ: 'The chef is preparing a dish in the kitchen.'"},
+    {image:"[Hình ảnh: Một nhóm sinh viên đang thảo luận nhóm trong thư viện]",words:["students","discuss"],
+     tip:"💡 Gợi ý: Có thể thêm địa điểm (in the library) để câu đầy đủ và tự nhiên hơn. Ví dụ: 'A group of students discuss a project in the library.'"}
+  ]},
+  {id:"W2",name:"Trả lời email",section:"writing",
+   desc:"Đọc một email và viết email trả lời, đảm bảo đáp ứng ĐẦY ĐỦ các yêu cầu/câu hỏi được nêu trong email gốc.",
+   tags:["2 câu","10 phút mỗi câu","Cần trả lời đủ yêu cầu"],
+   questions:[
+    {email:"📧 Từ: quanly@congty.com\nChủ đề: Thay đổi lịch họp nhóm\n\nChào bạn,\n\nDo phòng họp chính đang được sửa chữa, buổi họp nhóm thứ Ba tuần này cần dời sang địa điểm khác. Bạn có thể cho tôi biết:\n1) Bạn có phòng họp nào trống để đề xuất không?\n2) Bạn có thể thông báo thay đổi này cho các thành viên khác không?\n3) Thời gian họp có cần thay đổi không theo ý bạn?\n\nCảm ơn bạn!\nMinh",
+     tip:"💡 Gợi ý cách làm: Đọc kỹ và liệt kê TẤT CẢ câu hỏi trong email gốc trước khi viết (ở đây có 3 câu hỏi). Bài viết cần trả lời đủ cả 3 ý, theo cấu trúc: Lời chào → Trả lời từng câu hỏi rõ ràng (có thể dùng gạch đầu dòng hoặc đoạn văn) → Lời kết. Không bỏ sót yêu cầu nào vì giám khảo chấm theo mức độ đầy đủ nội dung."},
+    {email:"📧 Từ: khachhang@email.com\nChủ đề: Khiếu nại về đơn hàng #4521\n\nKính gửi bộ phận CSKH,\n\nTôi đặt đơn hàng #4521 cách đây 10 ngày nhưng đến nay vẫn chưa nhận được hàng. Tôi muốn biết:\n1) Đơn hàng của tôi hiện đang ở đâu?\n2) Khi nào tôi sẽ nhận được hàng?\n3) Công ty có chính sách bồi thường cho việc giao hàng trễ không?\n\nMong nhận được phản hồi sớm.\nTrân trọng,\nChị Mai",
+     tip:"💡 Gợi ý cách làm: Đây là email khiếu nại nên giọng văn cần chuyên nghiệp, xin lỗi và giải quyết vấn đề. Cần trả lời đủ 3 câu hỏi: tình trạng đơn hàng, thời gian giao dự kiến, và chính sách bồi thường. Kết thúc bằng lời cảm ơn vì đã thông báo và cam kết hỗ trợ."}
+  ]},
+  {id:"W3",name:"Viết bài luận quan điểm",section:"writing",
+   desc:"Viết một bài luận trình bày và bảo vệ quan điểm cá nhân về một chủ đề, có lý do và ví dụ cụ thể minh họa.",
+   tags:["1 câu","30 phút","Tối thiểu ~300 từ"],
+   questions:[
+    {prompt:"Một số người cho rằng công nghệ đã khiến con người giao tiếp với nhau ít hơn, trong khi những người khác cho rằng công nghệ giúp con người kết nối dễ dàng hơn bao giờ hết.\n\nHãy trình bày quan điểm của bạn về vấn đề này. Sử dụng lý do và ví dụ cụ thể để làm rõ quan điểm.",
+     tip:"💡 Gợi ý cấu trúc bài luận (thường 4-5 đoạn):\n\n1️⃣ Mở bài: Nêu chủ đề và khẳng định rõ quan điểm của bạn (đồng ý bên nào)\n2️⃣ Thân bài đoạn 1: Lý do thứ nhất + ví dụ cụ thể\n3️⃣ Thân bài đoạn 2: Lý do thứ hai + ví dụ cụ thể\n4️⃣ (Tùy chọn) Thừa nhận quan điểm đối lập rồi phản biện ngắn gọn\n5️⃣ Kết bài: Tóm tắt lại quan điểm\n\n⏱️ Với 30 phút: dành ~3 phút lập dàn ý, ~22 phút viết, ~5 phút kiểm tra lại ngữ pháp và chính tả."}
+  ]}
+];
+
+// ===================== FLAT LISTS =====================
+let allSpeaking=[],allWriting=[],speakMap={},writeMap={};
+function buildLists(){
+  allSpeaking=[];let i=0;
+  speakingTasks.forEach(t=>{
+    let s=i;
+    t.questions.forEach(q=>{allSpeaking.push({...q,taskId:t.id,taskName:t.name});i++;});
+    speakMap[t.id]=[s,i-1];
+  });
+  allWriting=[];let j=0;
+  writingTasks.forEach(t=>{
+    let s=j;
+    t.questions.forEach(q=>{allWriting.push({...q,taskId:t.id,taskName:t.name});j++;});
+    writeMap[t.id]=[s,j-1];
+  });
+}
+
+// ===================== STATE =====================
+let quizCurrent=0,quizScore=0,quizAnswered=false;
+let speakDone={},writeDone={};
+let activeTimer=null;
+
+// ===================== QUIZ =====================
+function startQuiz(){quizCurrent=0;quizScore=0;showScreen('quiz');renderQ();}
+
+function renderQ(){
+  const q=quizQuestions[quizCurrent];
+  document.getElementById('quiz-progress').style.width=(quizCurrent/quizQuestions.length*100)+'%';
+  document.getElementById('q-counter').textContent=`${quizCurrent+1} / ${quizQuestions.length}`;
+  document.getElementById('quiz-section-badge').textContent=q.section;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('explanation').style.display='none';
+  document.getElementById('btn-next').classList.remove('show');
+  const L=['A','B','C','D'];
+  const c=document.getElementById('options');c.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='option';
+    const lbl=document.createElement('span');lbl.className='opt-letter';lbl.textContent=L[i];
+    const txt=document.createElement('span');txt.textContent=o;
+    b.appendChild(lbl);b.appendChild(txt);
+    b.addEventListener('click',()=>selA(i));
+    c.appendChild(b);
+  });
+  quizAnswered=false;
+}
+
+function selA(idx){
+  if(quizAnswered)return;quizAnswered=true;
+  const q=quizQuestions[quizCurrent];
+  document.querySelectorAll('.option').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer)b.classList.add('correct');
+    else if(i===idx)b.classList.add('wrong');
+  });
+  if(idx===q.answer)quizScore++;
+  document.getElementById('explanation').textContent='💡 '+q.explain;
+  document.getElementById('explanation').style.display='block';
+  const n=document.getElementById('btn-next');n.classList.add('show');
+  n.textContent=quizCurrent<quizQuestions.length-1?'Tiếp theo →':'Xem kết quả 🎉';
+}
+
+function nextQuestion(){
+  quizCurrent++;
+  if(quizCurrent>=quizQuestions.length)showQR();else renderQ();
+}
+
+function showQR(){
+  showScreen('quiz-result');
+  const pct=Math.round(quizScore/quizQuestions.length*100);
+  document.getElementById('score-ring').style.setProperty('--pct',pct);
+  document.getElementById('score-num').textContent=`${quizScore}/${quizQuestions.length}`;
+  let t,s;
+  if(pct>=80){t="🏆 Xuất sắc!";s="Bạn nắm rất vững cấu trúc đề Speaking-Writing. Hãy thử sức với bài thực hành mô phỏng bên dưới!";}
+  else if(pct>=60){t="👍 Khá tốt!";s="Bạn đã nắm phần lớn cấu trúc. Xem lại các câu sai rồi thực hành ngay để hiểu rõ hơn!";}
+  else{t="📖 Cần ôn thêm";s="Hãy xem lại lý thuyết cấu trúc đề S&W. Bài thực hành bên dưới sẽ giúp bạn hiểu rõ hơn qua trải nghiệm thực tế!";}
+  document.getElementById('result-title').textContent=t;
+  document.getElementById('result-sub').textContent=s;
+}
+
+// ===================== TEST (PRACTICE) =====================
+function startTest(){
+  buildLists();speakDone={};writeDone={};
+  showScreen('test');
+  renderSidebar();
+  renderMain();
+  updateProgressLbl();
+}
+
+function totalItems(){return allSpeaking.length+allWriting.length;}
+function doneCount(){return Object.keys(speakDone).length+Object.keys(writeDone).length;}
+
+function updateProgressLbl(){
+  document.getElementById('test-progress-lbl').textContent=`${doneCount()}/${totalItems()} mục hoàn thành`;
+}
+
+function renderSidebar(){
+  const sb=document.getElementById('test-sidebar');sb.innerHTML='';
+  const g1=document.createElement('div');g1.className='sidebar-group';
+  g1.innerHTML='<h4>🎤 Speaking (11 câu)</h4>';
+  allSpeaking.forEach((q,idx)=>{
+    const it=document.createElement('div');it.className='sidebar-item';it.id=`side-s-${idx}`;
+    it.innerHTML=`<span class="dot"></span><span>Câu ${idx+1} · ${q.taskName}</span>`;
+    it.onclick=()=>document.getElementById(`s-card-${idx}`)?.scrollIntoView({behavior:'smooth',block:'start'});
+    g1.appendChild(it);
+  });
+  sb.appendChild(g1);
+  const g2=document.createElement('div');g2.className='sidebar-group';
+  g2.innerHTML='<h4>✍️ Writing (8 câu)</h4>';
+  allWriting.forEach((q,idx)=>{
+    const it=document.createElement('div');it.className='sidebar-item';it.id=`side-w-${idx}`;
+    it.innerHTML=`<span class="dot"></span><span>Câu ${idx+1} · ${q.taskName}</span>`;
+    it.onclick=()=>document.getElementById(`w-card-${idx}`)?.scrollIntoView({behavior:'smooth',block:'start'});
+    g2.appendChild(it);
+  });
+  sb.appendChild(g2);
+}
+
+function renderMain(){
+  const main=document.getElementById('test-main');main.innerHTML='';
+
+  // SPEAKING BANNER
+  const sBanner=document.createElement('div');sBanner.className='section-banner';
+  sBanner.innerHTML=`<div class="icon">🎤</div><h2>Phần Speaking – 11 câu</h2><p>Với mỗi câu: nhấn "Bắt đầu" để đếm giờ chuẩn bị, sau đó ô ghi ý tưởng sẽ mở ra trong thời gian trả lời. Đây là mô phỏng luyện tập — không thu âm giọng nói thật.</p>`;
+  main.appendChild(sBanner);
+
+  let lastTask=null;
+  allSpeaking.forEach((q,idx)=>{
+    if(q.taskId!==lastTask){
+      const t=speakingTasks.find(x=>x.id===q.taskId);
+      const th=document.createElement('div');th.className='task-header';
+      th.innerHTML=`<div class="task-label">${t.id}</div><div class="task-title">${t.name}</div><div class="task-desc">${t.desc}</div>
+        <div class="task-tags">${t.tags.map(tag=>`<span class="task-tag">${tag}</span>`).join('')}</div>`;
+      main.appendChild(th);lastTask=q.taskId;
+    }
+    main.appendChild(buildSpeakingCard(q,idx));
+  });
+
+  // WRITING BANNER
+  const wBanner=document.createElement('div');wBanner.className='section-banner';
+  wBanner.innerHTML=`<div class="icon">✍️</div><h2>Phần Writing – 8 câu</h2><p>Xem đề bài và gợi ý cách làm cho từng câu. Vì Writing cần chấm chi tiết ngữ pháp/nội dung, phần này tập trung giúp bạn hiểu ĐÚNG YÊU CẦU và CHIẾN LƯỢC làm bài thay vì gõ toàn bộ bài luận.</p>`;
+  main.appendChild(wBanner);
+
+  let lastWTask=null;
+  allWriting.forEach((q,idx)=>{
+    if(q.taskId!==lastWTask){
+      const t=writingTasks.find(x=>x.id===q.taskId);
+      const th=document.createElement('div');th.className='task-header';
+      th.innerHTML=`<div class="task-label">${t.id}</div><div class="task-title">${t.name}</div><div class="task-desc">${t.desc}</div>
+        <div class="task-tags">${t.tags.map(tag=>`<span class="task-tag">${tag}</span>`).join('')}</div>`;
+      main.appendChild(th);lastWTask=q.taskId;
+    }
+    main.appendChild(buildWritingCard(q,idx));
+  });
+
+  // Submit section
+  const submitCard=document.createElement('div');
+  submitCard.className='practice-card';
+  submitCard.style.textAlign='center';
+  submitCard.innerHTML=`<div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:12px">Hoàn thành các câu ở trên rồi xem tổng kết</div>
+    <button class="btn-test" style="width:auto;padding:14px 36px" onclick="finishTest()">🏁 Xem tổng kết luyện tập</button>`;
+  main.appendChild(submitCard);
+}
+
+function buildSpeakingCard(q,idx){
+  const card=document.createElement('div');card.className='practice-card';card.id=`s-card-${idx}`;
+  const num=document.createElement('div');num.className='pc-num';num.textContent=`Câu ${idx+1} / 11 · Speaking`;
+  card.appendChild(num);
+
+  if(q.passage){
+    const pb=document.createElement('div');pb.className='pc-passage';pb.textContent=q.passage;
+    card.appendChild(pb);
+  }
+
+  const prompt=document.createElement('div');prompt.className='pc-prompt';prompt.textContent=q.prompt;
+  card.appendChild(prompt);
+
+  // Timer widget
+  const tw=document.createElement('div');tw.className='timer-widget';
+  const circle=document.createElement('div');circle.className='timer-circle';circle.id=`s-circle-${idx}`;circle.textContent=q.prep+'s';
+  const info=document.createElement('div');info.className='timer-info';
+  const phase=document.createElement('div');phase.className='timer-phase';phase.id=`s-phase-${idx}`;phase.textContent='Sẵn sàng bắt đầu';
+  const hint=document.createElement('div');hint.className='timer-hint';hint.textContent=`Chuẩn bị ${q.prep}s → Trả lời ${q.resp}s`;
+  info.appendChild(phase);info.appendChild(hint);
+  const startBtn=document.createElement('button');startBtn.className='timer-startbtn';startBtn.id=`s-start-${idx}`;startBtn.textContent='▶ Bắt đầu';
+  tw.appendChild(circle);tw.appendChild(info);tw.appendChild(startBtn);
+  card.appendChild(tw);
+
+  // Idea box
+  const lbl=document.createElement('label');lbl.className='idea-label';lbl.textContent='📝 Ghi ý tưởng / dàn ý câu trả lời (bằng tiếng Việt hoặc tiếng Anh tùy bạn):';
+  card.appendChild(lbl);
+  const box=document.createElement('textarea');box.className='idea-box';box.id=`s-box-${idx}`;
+  box.placeholder='Ô này sẽ mở khi bạn nhấn Bắt đầu và bước vào thời gian trả lời...';
+  box.disabled=true;
+  card.appendChild(box);
+
+  const nextBtn=document.createElement('button');nextBtn.className='task-next-btn';nextBtn.id=`s-next-${idx}`;
+  nextBtn.textContent='✓ Đánh dấu hoàn thành';nextBtn.disabled=true;
+  nextBtn.onclick=()=>{
+    speakDone[idx]=true;
+    document.getElementById(`side-s-${idx}`).classList.add('done');
+    nextBtn.textContent='✅ Đã hoàn thành';
+    nextBtn.disabled=true;
+    updateProgressLbl();
+  };
+  card.appendChild(nextBtn);
+
+  startBtn.onclick=()=>runSpeakingTimer(idx,q,circle,phase,startBtn,box,nextBtn);
+
+  return card;
+}
+
+function runSpeakingTimer(idx,q,circle,phase,startBtn,box,nextBtn){
+  if(activeTimer)clearInterval(activeTimer);
+  startBtn.disabled=true;
+  let phaseTime=q.prep;
+  let inPrep=true;
+  phase.textContent='🧠 Đang chuẩn bị...';
+  circle.textContent=phaseTime+'s';
+  circle.classList.remove('urgent');
+
+  activeTimer=setInterval(()=>{
+    phaseTime--;
+    if(phaseTime<=0){
+      if(inPrep){
+        inPrep=false;
+        phaseTime=q.resp;
+        phase.textContent='🎙️ Đang trả lời — ghi ý tưởng vào ô bên dưới!';
+        box.disabled=false;
+        box.focus();
+        circle.classList.remove('urgent');
+        circle.textContent=phaseTime+'s';
+      } else {
+        clearInterval(activeTimer);activeTimer=null;
+        phase.textContent='✅ Hết giờ trả lời';
+        circle.textContent='Xong';
+        box.disabled=true;
+        nextBtn.disabled=false;
+        return;
+      }
+    } else {
+      circle.textContent=phaseTime+'s';
+      if(phaseTime<=5)circle.classList.add('urgent');
+    }
+  },1000);
+}
+
+function buildWritingCard(q,idx){
+  const card=document.createElement('div');card.className='practice-card';card.id=`w-card-${idx}`;
+  const num=document.createElement('div');num.className='pc-num';num.textContent=`Câu ${idx+1} / 8 · Writing`;
+  card.appendChild(num);
+
+  if(q.image){
+    const img=document.createElement('div');img.className='pc-prompt';img.textContent=q.image;
+    card.appendChild(img);
+    const chips=document.createElement('div');chips.className='writing-imgword';
+    q.words.forEach(w=>{
+      const c=document.createElement('span');c.className='word-chip';c.textContent=w;
+      chips.appendChild(c);
+    });
+    card.appendChild(chips);
+  } else if(q.email){
+    const eb=document.createElement('div');eb.className='pc-passage';eb.textContent=q.email;
+    card.appendChild(eb);
+  } else if(q.prompt){
+    const pb=document.createElement('div');pb.className='pc-prompt';pb.textContent=q.prompt;
+    card.appendChild(pb);
+  }
+
+  const tip=document.createElement('div');tip.className='tip-box';tip.textContent=q.tip;
+  card.appendChild(tip);
+
+  const btn=document.createElement('button');btn.className='reviewed-btn';btn.id=`w-next-${idx}`;
+  btn.textContent='✓ Đã xem, đánh dấu hoàn thành';
+  btn.onclick=()=>{
+    writeDone[idx]=true;
+    document.getElementById(`side-w-${idx}`).classList.add('done');
+    btn.textContent='✅ Đã hoàn thành';
+    btn.disabled=true;
+    updateProgressLbl();
+  };
+  card.appendChild(btn);
+
+  return card;
+}
+
+function finishTest(){
+  if(activeTimer){clearInterval(activeTimer);activeTimer=null;}
+  const sDone=Object.keys(speakDone).length;
+  const wDone=Object.keys(writeDone).length;
+  const total=totalItems();
+  const done=sDone+wDone;
+  const pct=Math.round(done/total*100);
+
+  if(done<total){
+    const overlay=document.createElement('div');
+    overlay.className='modal-overlay';
+    overlay.innerHTML=`<div class="modal-box">
+      <h3>⚠️ Chưa hoàn thành hết</h3>
+      <p>Bạn mới hoàn thành <strong>${done}/${total} câu</strong>.<br>Bạn có muốn xem tổng kết ngay không?</p>
+      <div class="modal-btns">
+        <button class="modal-cancel" id="modal-cancel">Làm tiếp</button>
+        <button class="modal-confirm" id="modal-confirm">Xem tổng kết</button>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    document.getElementById('modal-cancel').onclick=()=>overlay.remove();
+    document.getElementById('modal-confirm').onclick=()=>{overlay.remove();showResult(sDone,wDone,pct);};
+  } else {
+    showResult(sDone,wDone,pct);
+  }
+}
+
+function showResult(sDone,wDone,pct){
+  showScreen('test-result');
+  document.getElementById('big-result').innerHTML=`
+    <div style="font-size:12px;color:#8a80a0;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">TỔNG KẾT LUYỆN TẬP SPEAKING-WRITING</div>
+    <div class="completion-ring" style="--pct:${pct}"><div class="completion-num">${pct}%</div></div>
+    <div style="font-size:22px;font-weight:800;color:var(--navy);margin-bottom:8px">🎉 Bạn đã hoàn thành phần luyện tập!</div>
+    <div class="skill-breakdown">
+      <div class="skill-part"><div class="sp-num">${sDone}/11</div><div class="sp-lbl">🎤 Câu Speaking</div></div>
+      <div class="skill-part"><div class="sp-num">${wDone}/8</div><div class="sp-lbl">✍️ Câu Writing</div></div>
+    </div>
+    <p style="color:#8a80a0;font-size:13px;line-height:1.8;margin:20px 0;text-align:left;background:var(--light);padding:16px 20px;border-radius:12px">
+      ⚠️ <strong>Lưu ý quan trọng:</strong> Khác với Nghe-Đọc, Speaking và Writing KHÔNG có đáp án đúng/sai tuyệt đối — bài thi thật được giám khảo chấm dựa trên phát âm, ngữ pháp, từ vựng, tính mạch lạc và nội dung. Công cụ này giúp bạn:<br><br>
+      ✅ Hiểu đúng cấu trúc và thời gian từng dạng câu<br>
+      ✅ Luyện phản xạ với thời gian chuẩn bị/trả lời thực tế<br>
+      ✅ Nắm chiến lược làm bài cho từng task Writing<br><br>
+      Để cải thiện điểm số thực sự, bạn nên luyện nói/viết bằng tiếng Anh thật và nhờ giáo viên hoặc công cụ AI chấm chi tiết.
+    </p>
+    <div style="display:flex;gap:12px;flex-direction:column">
+      <button class="btn-secondary" style="width:100%;color:var(--navy);border-color:var(--border)" onclick="location.reload()">🏠 Về trang chủ</button>
+    </div>`;
+}
+
+function showScreen(id){
+  if(activeTimer && id!=='test'){clearInterval(activeTimer);activeTimer=null;}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
