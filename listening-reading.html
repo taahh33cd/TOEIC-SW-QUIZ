@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC Quiz – Tiếng Việt</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b3e;--blue: #1a3a7c;--accent: #e8a020;--gold: #f5c842;
+    --light: #f0f4ff;--green: #1db87a;--red: #e83a3a;--gray: #8090b0;--border: #dce4f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  button{-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:inherit}
+  .test-opt,.test-opt *{font-weight:500 !important}
+  .test-opt .o-lbl{font-weight:700 !important}
+  .test-opt.selected .o-lbl{font-weight:700 !important}
+  body{font-family:'Be Vietnam Pro',sans-serif;background:linear-gradient(135deg,#0d1b3e 0%,#1a3a7c 50%,#0d1b3e 100%);min-height:100vh;color:var(--navy);overflow-x:hidden}
+  .screen{display:none;min-height:100vh;padding:20px}
+  .screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  /* HOME */
+  #home{background:none;text-align:center;gap:30px}
+  .logo-badge{display:inline-block;background:var(--accent);color:var(--navy);font-weight:800;font-size:13px;letter-spacing:3px;padding:6px 18px;border-radius:20px;text-transform:uppercase;margin-bottom:10px}
+  #home h1{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,64px);color:white;line-height:1.1;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+  #home h1 span{color:var(--gold)}
+  #home p{color:rgba(255,255,255,.75);font-size:17px;max-width:520px;line-height:1.7}
+  .btn-primary{background:var(--accent);color:var(--navy);border:none;padding:16px 44px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(232,160,32,.4)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(232,160,32,.55)}
+  .btn-secondary{background:rgba(255,255,255,.12);color:white;border:2px solid rgba(255,255,255,.3);padding:14px 36px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;transition:all .25s}
+  .btn-secondary:hover{background:rgba(255,255,255,.2)}
+  .home-buttons{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .stats-row{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .stat-item{text-align:center;color:white}
+  .stat-item .num{font-size:28px;font-weight:800;color:var(--gold);display:block}
+  .stat-item .lbl{font-size:12px;opacity:.7;letter-spacing:1px}
+  /* QUIZ */
+  #quiz{background:var(--light);justify-content:flex-start;padding:0}
+  .quiz-header{width:100%;background:var(--navy);padding:18px 30px;display:flex;align-items:center;justify-content:space-between;color:white;position:sticky;top:0;z-index:10}
+  .quiz-header .logo{font-weight:800;font-size:18px;color:var(--gold)}
+  .progress-bar-wrap{flex:1;margin:0 24px;background:rgba(255,255,255,.15);border-radius:10px;height:8px;overflow:hidden}
+  .progress-bar-fill{height:100%;background:var(--gold);border-radius:10px;transition:width .4s ease}
+  .q-counter{font-size:14px;font-weight:600;white-space:nowrap}
+  .quiz-body{width:100%;max-width:700px;margin:40px auto;padding:0 20px 60px;flex:1;display:flex;flex-direction:column;gap:24px}
+  .quiz-section-badge{display:inline-block;background:var(--blue);color:white;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .question-card{background:white;border-radius:20px;padding:32px;box-shadow:0 4px 24px rgba(13,27,62,.08);animation:slideUp .35s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .q-text{font-size:20px;font-weight:700;color:var(--navy);line-height:1.5;margin-bottom:24px}
+  .options{display:flex;flex-direction:column;gap:12px}
+  .option{padding:14px 20px;border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;font-size:15px;font-weight:500;color:var(--navy);text-align:left;background:white;display:flex;align-items:center;gap:12px}
+  .option:hover:not(:disabled){border-color:var(--blue);background:#f0f4ff}
+  .option .opt-letter{width:32px;height:32px;border-radius:50%;background:var(--light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;transition:all .2s}
+  .option.correct{border-color:var(--green);background:#e8faf3}
+  .option.correct .opt-letter{background:var(--green);color:white}
+  .option.wrong{border-color:var(--red);background:#fdf0f0}
+  .option.wrong .opt-letter{background:var(--red);color:white}
+  .option:disabled{cursor:default}
+  .explanation{margin-top:16px;padding:14px 18px;background:#f0f7ff;border-left:4px solid var(--blue);border-radius:0 10px 10px 0;font-size:14px;color:var(--blue);line-height:1.6;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .nav-row{display:flex;justify-content:flex-end}
+  .btn-next{background:var(--navy);color:white;border:none;padding:14px 32px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:none}
+  .btn-next:hover{background:var(--blue);transform:translateY(-1px)}
+  .btn-next.show{display:block}
+  /* QUIZ RESULT */
+  #quiz-result{background:var(--light);text-align:center;gap:24px}
+  .result-card{background:white;border-radius:24px;padding:48px 40px;max-width:520px;width:100%;box-shadow:0 8px 40px rgba(13,27,62,.1)}
+  .score-ring{width:140px;height:140px;border-radius:50%;background:conic-gradient(var(--green) 0%,var(--green) calc(var(--pct)*1%),var(--border) calc(var(--pct)*1%));display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative}
+  .score-ring::before{content:'';position:absolute;width:112px;height:112px;background:white;border-radius:50%}
+  .score-num{font-size:32px;font-weight:800;color:var(--navy);position:relative;z-index:1}
+  .result-title{font-size:26px;font-weight:800;color:var(--navy);margin-bottom:8px}
+  .result-sub{color:var(--gray);font-size:15px;margin-bottom:32px;line-height:1.6}
+  .result-buttons{display:flex;flex-direction:column;gap:12px}
+  .btn-test{background:linear-gradient(135deg,var(--blue),#2a5fd0);color:white;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 6px 20px rgba(26,58,124,.3)}
+  .btn-test:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(26,58,124,.4)}
+  /* TEST */
+  #test{background:#f5f7fc;justify-content:flex-start;padding:0}
+  .test-header{width:100%;background:var(--navy);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;color:white;position:sticky;top:0;z-index:100;gap:16px;flex-wrap:wrap}
+  .test-logo{font-weight:800;font-size:16px;color:var(--gold)}
+  .test-timer{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 20px;font-size:20px;font-weight:800;color:white;min-width:90px;text-align:center}
+  .test-timer.urgent{color:var(--red);border-color:var(--red);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+  .submit-btn{background:var(--accent);color:var(--navy);border:none;padding:10px 24px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+  .submit-btn:hover{transform:translateY(-1px)}
+  .test-layout{display:flex;width:100%;max-width:1200px;margin:0 auto;min-height:calc(100vh - 70px)}
+  .test-sidebar{width:220px;flex-shrink:0;background:white;border-right:1px solid var(--border);padding:20px 16px;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto}
+  .sidebar-section{margin-bottom:20px}
+  .sidebar-section h4{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .q-dot{width:32px;height:32px;border-radius:8px;background:var(--light);border:none;font-size:11px;font-weight:700;cursor:pointer;color:var(--navy);transition:all .15s;display:flex;align-items:center;justify-content:center}
+  .q-dot:hover{background:var(--border)}
+  .q-dot.answered{background:var(--green);color:white}
+  .test-main{flex:1;padding:30px 30px 60px;overflow-y:auto;max-height:calc(100vh - 70px)}
+  .part-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;padding:24px 28px;border-radius:16px;margin-bottom:24px}
+  .part-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .part-title{font-size:22px;font-weight:800;margin-bottom:6px}
+  .part-desc{font-size:14px;opacity:.8;line-height:1.6}
+  .part-stats{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+  .part-stat{background:rgba(255,255,255,.15);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600}
+  .test-question{background:white;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(13,27,62,.06);border:2px solid transparent;transition:border-color .2s;scroll-margin-top:90px}
+  .test-q-num{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+  .test-q-text{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.6}
+  .test-options{display:flex;flex-direction:column;gap:8px}
+  .test-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .18s,background .18s;font-size:14px;font-weight:500;color:var(--navy);text-align:left;background:white;width:100%;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+  .test-opt:hover{border-color:var(--blue);background:#f0f4ff}
+  .test-opt:active{background:#f0f4ff}
+  .test-opt.selected{border-color:var(--blue);background:#e8efff}
+  .test-opt .o-lbl{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:border-color .18s,background .18s,color .18s;color:var(--gray)}
+  .test-opt.selected .o-lbl{border-color:var(--blue);background:var(--blue);color:white}
+  .passage-box{background:#f8faff;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px;font-size:15px;line-height:1.8;color:var(--navy)}
+  .passage-box strong{display:block;font-size:12px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  /* TEST RESULT */
+  #test-result{background:var(--light);padding:40px 20px;gap:24px;justify-content:flex-start;align-items:center;overflow-y:auto}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center}
+  .modal-box{background:white;border-radius:20px;padding:36px 32px;max-width:400px;width:90%;text-align:center;box-shadow:0 12px 48px rgba(0,0,0,.25)}
+  .modal-box h3{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:10px}
+  .modal-box p{font-size:15px;color:var(--gray);line-height:1.6;margin-bottom:24px}
+  .modal-btns{display:flex;gap:12px;justify-content:center}
+  .modal-confirm{background:var(--accent);color:var(--navy);border:none;padding:12px 28px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer}
+  .modal-cancel{background:var(--light);color:var(--navy);border:2px solid var(--border);padding:12px 28px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer}
+  .big-result{background:white;border-radius:24px;padding:48px 40px;max-width:640px;width:100%;box-shadow:0 8px 40px rgba(13,27,62,.1);text-align:center}
+  .toeic-score-display{font-size:72px;font-weight:800;color:var(--navy);font-family:'Playfair Display',serif;line-height:1;margin-bottom:8px}
+  .toeic-score-display span{color:var(--accent)}
+  .score-breakdown{display:flex;gap:20px;justify-content:center;margin:24px 0;flex-wrap:wrap}
+  .score-part{background:var(--light);border-radius:14px;padding:18px 28px;text-align:center}
+  .score-part .sp-num{font-size:28px;font-weight:800;color:var(--navy)}
+  .score-part .sp-lbl{font-size:13px;color:var(--gray);margin-top:4px}
+  .score-part .sp-max{font-size:11px;color:var(--gray)}
+  .level-badge{display:inline-block;padding:8px 24px;border-radius:50px;font-weight:700;font-size:16px;margin:16px 0}
+  .floating-progress{position:fixed;bottom:20px;right:20px;background:var(--navy);color:white;border-radius:50px;padding:12px 20px;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:50}
+  @media(max-width:700px){.test-sidebar{display:none}.test-main{padding:16px 16px 60px}.big-result{padding:32px 20px}}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+  <div class="logo-badge">🎯 TOEIC Tiếng Việt</div>
+  <h1>Luyện tập <span>TOEIC</span><br>bằng tiếng Việt</h1>
+  <p>Hiểu rõ cấu trúc đề thi TOEIC qua quiz kiến thức, rồi trải nghiệm bài test mô phỏng hoàn chỉnh – tất cả bằng tiếng Việt!</p>
+  <div class="stats-row">
+    <div class="stat-item"><span class="num">10</span><span class="lbl">Câu quiz</span></div>
+    <div class="stat-item"><span class="num">35+35</span><span class="lbl">Câu nghe + đọc</span></div>
+    <div class="stat-item"><span class="num">7</span><span class="lbl">Part thi</span></div>
+    <div class="stat-item"><span class="num">120'</span><span class="lbl">Thời gian</span></div>
+  </div>
+  <div class="home-buttons">
+    <button class="btn-primary" onclick="startQuiz()">▶ Bắt đầu Quiz kiến thức</button>
+    <button class="btn-secondary" onclick="startTest()">📄 Vào thẳng bài Test</button>
+  </div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="logo">TOEIC Quiz</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div class="q-counter" id="q-counter">1 / 10</div>
+  </div>
+  <div class="quiz-body">
+    <div id="quiz-section-badge" class="quiz-section-badge"></div>
+    <div class="question-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="explanation" id="explanation" style="display:none"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Tiếp theo →</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz-result" class="screen">
+  <div class="result-card">
+    <div class="score-ring" id="score-ring"><div class="score-num" id="score-num"></div></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-buttons">
+      <button class="btn-test" onclick="startTest()">🚀 Vào bài Test TOEIC mô phỏng (70 câu)</button>
+      <button class="btn-secondary" style="width:100%" onclick="startQuiz()">🔄 Làm lại Quiz</button>
+    </div>
+  </div>
+</div>
+
+<div id="test" class="screen">
+  <div class="test-header">
+    <div class="test-logo">TOEIC Mô phỏng – Tiếng Việt</div>
+    <div class="test-timer" id="test-timer">120:00</div>
+    <button class="submit-btn" onclick="confirmSubmit()">Nộp bài</button>
+  </div>
+  <div class="test-layout">
+    <div class="test-sidebar" id="test-sidebar"></div>
+    <div class="test-main" id="test-main"></div>
+  </div>
+  <div class="floating-progress" id="float-prog">✅ 0/70 câu</div>
+</div>
+
+<div id="test-result" class="screen">
+  <div class="big-result" id="big-result"></div>
+</div>
+
+<script>
+const quizQuestions=[
+  {section:"Tổng quan",q:"Bài thi TOEIC Nghe & Đọc có tổng cộng bao nhiêu câu hỏi?",opts:["150 câu","200 câu","100 câu","250 câu"],answer:1,explain:"TOEIC Nghe & Đọc gồm 200 câu: 100 câu Nghe và 100 câu Đọc."},
+  {section:"Thời gian",q:"Tổng thời gian làm bài thi TOEIC Nghe & Đọc là bao lâu?",opts:["90 phút","120 phút","150 phút","180 phút"],answer:1,explain:"Tổng 120 phút: Nghe ~45 phút (theo băng, không tự điều chỉnh) và Đọc 75 phút (tự điều chỉnh)."},
+  {section:"Cấu trúc Nghe",q:"Phần Nghe (Listening) của TOEIC gồm mấy Part?",opts:["2 Part","3 Part","4 Part","5 Part"],answer:2,explain:"Phần Nghe 4 Part: P1–Mô tả tranh (6 câu), P2–Hỏi đáp (25 câu), P3–Hội thoại (39 câu), P4–Bài nói ngắn (30 câu)."},
+  {section:"Cấu trúc Đọc",q:"Phần Đọc (Reading) của TOEIC gồm mấy Part?",opts:["2 Part","3 Part","4 Part","5 Part"],answer:1,explain:"Phần Đọc 3 Part: P5–Hoàn thành câu (30 câu), P6–Hoàn thành đoạn văn (16 câu), P7–Đọc hiểu (54 câu)."},
+  {section:"Thang điểm",q:"Điểm tối đa của bài thi TOEIC Nghe & Đọc là bao nhiêu?",opts:["900 điểm","950 điểm","990 điểm","1000 điểm"],answer:2,explain:"Điểm tối đa 990: 495 điểm Nghe + 495 điểm Đọc. Không trừ điểm khi trả lời sai."},
+  {section:"Part 1",q:"Trong Part 1 (Mô tả tranh), thí sinh nghe mấy câu mô tả cho mỗi bức tranh?",opts:["2 câu","3 câu","4 câu","5 câu"],answer:2,explain:"Part 1: mỗi câu có 4 câu mô tả (A–D) đọc to. Chọn câu mô tả đúng nhất bức tranh. Part 1 có tổng 6 câu."},
+  {section:"Part 3 & 4",q:"Trong Part 3 (Đoạn hội thoại), mỗi đoạn thường đi kèm mấy câu hỏi?",opts:["1 câu","2 câu","3 câu","4 câu"],answer:2,explain:"Mỗi đoạn hội thoại Part 3 có 3 câu hỏi. Part 3 có 13 đoạn × 3 = 39 câu."},
+  {section:"Part 5",q:"Part 5 (Hoàn thành câu) yêu cầu thí sinh làm gì?",opts:["Viết từ vào chỗ trống","Chọn 1 trong 4 đáp án điền vào chỗ trống","Sắp xếp lại từ","Dịch câu sang tiếng Anh"],answer:1,explain:"Part 5 gồm 30 câu không hoàn chỉnh, mỗi câu 4 đáp án (A–D), chọn từ/cụm từ phù hợp nhất về ngữ pháp và nghĩa."},
+  {section:"Part 7",q:"Part 7 bao gồm những dạng bài đọc nào?",opts:["Chỉ đoạn văn đơn","Chỉ đoạn văn đôi","Đoạn đơn, đôi và bộ 3 đoạn (Triple)","Chỉ bộ 3 đoạn"],answer:2,explain:"Part 7 gồm 3 dạng: Single passage, Double passage và Triple passage – chiếm nhiều câu nhất với 54 câu."},
+  {section:"Chiến lược",q:"Trong phần Đọc (75 phút – 100 câu), phân chia thời gian nào tối ưu nhất?",opts:["P5: 30' – P6: 20' – P7: 25'","P5: 10' – P6: 10' – P7: 55'","Chia đều 25 phút mỗi part","Bỏ P5&P6, tập trung P7"],answer:1,explain:"Tối ưu: P5 ~10' (20 giây/câu), P6 ~10', P7 ~55'. Dành tối đa thời gian cho P7 vì nhiều văn bản dài nhất."}
+];
+
+// NGHE: P1(5) + P2(10) + P3(12) + P4(8) = 35
+// ĐỌC:  P5(15) + P6(8) + P7(12) = 35
+const testParts=[
+  {id:"P1",name:"Part 1: Mô tả hình ảnh",section:"listening",
+   instruction:"Quan sát mô tả hình ảnh. Chọn câu MÔ TẢ ĐÚNG NHẤT với hình ảnh. [Đề thật: nhìn ảnh thật + nghe 4 câu audio]",
+   stats:["5 câu","~5 phút"],
+   questions:[
+    {q:"[Hình ảnh: Người phụ nữ ngồi tại bàn làm việc, nhìn vào màn hình máy tính]",opts:["Người phụ nữ đang đứng bên cửa sổ.","Người phụ nữ đang nhìn vào màn hình máy tính.","Người phụ nữ đang nói chuyện điện thoại.","Người phụ nữ đang cầm tập tài liệu."],answer:1},
+    {q:"[Hình ảnh: Hai người đàn ông bắt tay nhau trước tòa nhà văn phòng]",opts:["Hai người đang ngồi trong phòng họp.","Hai người đang bắt tay nhau.","Một người đang trao tài liệu cho người kia.","Hai người đang nhìn vào bản đồ."],answer:1},
+    {q:"[Hình ảnh: Kệ hàng siêu thị đầy ắp sản phẩm, không có người]",opts:["Nhân viên đang sắp xếp hàng lên kệ.","Các kệ hàng đang trống rỗng.","Kệ hàng được xếp đầy sản phẩm.","Khách hàng đang lấy đồ từ kệ."],answer:2},
+    {q:"[Hình ảnh: Nhóm người họp xung quanh bàn tròn, một người chỉ vào bảng trắng]",opts:["Mọi người đang ăn trưa cùng nhau.","Một người đang thuyết trình trước nhóm.","Mọi người đang nhìn vào điện thoại.","Phòng họp đang trống."],answer:1},
+    {q:"[Hình ảnh: Xe tải đỗ trước cổng kho hàng, công nhân đứng gần đó]",opts:["Xe tải đang di chuyển trên đường cao tốc.","Công nhân đang bốc dỡ hàng khỏi xe.","Xe tải đang đỗ trước cổng kho.","Tài xế đang sửa chữa xe tải."],answer:2}
+  ]},
+  {id:"P2",name:"Part 2: Câu hỏi – Câu trả lời",section:"listening",
+   instruction:"Nghe câu hỏi/nhận xét và 3 câu trả lời. Chọn câu PHÙ HỢP NHẤT. [Đề thật: không có lựa chọn in sẵn, chỉ nghe]",
+   stats:["10 câu","~10 phút"],
+   questions:[
+    {q:"Khi nào cuộc họp với khách hàng sẽ bắt đầu?",opts:["Vào lúc 2 giờ chiều.","Trong phòng họp số 3.","Với giám đốc kinh doanh."],answer:0},
+    {q:"Ai sẽ phụ trách dự án mới này?",opts:["Dự án bắt đầu vào tuần tới.","Chị Lan từ phòng Marketing.","Ngân sách dự án là 500 triệu."],answer:1},
+    {q:"Báo cáo quý này đã được gửi chưa?",opts:["Báo cáo rất chi tiết.","Tôi vừa gửi xong sáng nay.","Quý này doanh thu tăng."],answer:1},
+    {q:"Tại sao máy in lại không hoạt động?",opts:["Máy in ở cuối hành lang.","Hình như hết mực rồi.","Bản in rất đẹp."],answer:1},
+    {q:"Phòng hội thảo đã được đặt chỗ chưa?",opts:["Rồi, tôi đặt từ hôm qua.","Hội thảo rất thú vị.","Phòng rất rộng và sáng."],answer:0},
+    {q:"Ai sẽ đón khách hàng ở sân bay?",opts:["Anh Minh sẽ đi đón.","Sân bay cách đây 30km.","Khách hàng đến vào sáng mai."],answer:0},
+    {q:"Bao giờ thì đơn hàng được giao?",opts:["Đơn hàng rất lớn.","Dự kiến thứ Sáu tuần này.","Chúng tôi nhận nhiều đơn hàng."],answer:1},
+    {q:"Chúng ta sẽ dùng bữa trưa ở đâu hôm nay?",opts:["Mọi người thích nhà hàng Ý gần đây.","Bữa trưa gồm nhiều món.","Chúng ta ăn trưa lúc 12 giờ."],answer:0},
+    {q:"Ông có muốn dùng thêm cà phê không?",opts:["Cà phê ở đây rất ngon.","Vâng, xin cảm ơn.","Tôi uống cà phê mỗi sáng."],answer:1},
+    {q:"Sao chị lại đến trễ vậy?",opts:["Tôi bị kẹt xe trên đường.","Cuộc họp bắt đầu rồi.","Tôi thường đến đúng giờ."],answer:0}
+  ]},
+  {id:"P3",name:"Part 3: Đoạn hội thoại ngắn",section:"listening",
+   instruction:"Đọc đoạn hội thoại và trả lời câu hỏi. [Đề thật: nghe hội thoại một lần, đọc câu hỏi trên giấy]",
+   stats:["12 câu","4 đoạn × 3 câu","~15 phút"],
+   questions:[
+    // Hội thoại 1
+    {passage:"Nam: Chào chị Hương, chị xem lại bản thiết kế logo giúp em không? Em cần gửi cho khách trước 5 giờ.\nHương: Được thôi. Ồ, font chữ này hơi khó đọc. Thử đổi sang font khác xem.\nNam: Vâng, em đổi ngay. Còn màu sắc thì sao ạ?\nHương: Màu ổn rồi. Chỉ cần sửa font là được.",q:"Nam đang nhờ chị Hương giúp gì?",opts:["Gửi email cho khách","Xem lại thiết kế logo","Sửa màu sắc tài liệu","Liên hệ với khách hàng"],answer:1},
+    {passage:"Nam: Chào chị Hương, chị xem lại bản thiết kế logo giúp em không? Em cần gửi cho khách trước 5 giờ.\nHương: Được thôi. Ồ, font chữ này hơi khó đọc. Thử đổi sang font khác xem.\nNam: Vâng, em đổi ngay. Còn màu sắc thì sao ạ?\nHương: Màu ổn rồi. Chỉ cần sửa font là được.",q:"Chị Hương đề xuất thay đổi điều gì?",opts:["Màu nền","Kích thước logo","Kiểu chữ (font)","Bố cục tổng thể"],answer:2},
+    {passage:"Nam: Chào chị Hương, chị xem lại bản thiết kế logo giúp em không? Em cần gửi cho khách trước 5 giờ.\nHương: Được thôi. Ồ, font chữ này hơi khó đọc. Thử đổi sang font khác xem.\nNam: Vâng, em đổi ngay. Còn màu sắc thì sao ạ?\nHương: Màu ổn rồi. Chỉ cần sửa font là được.",q:"Khi nào Nam cần gửi thiết kế cho khách?",opts:["Sáng ngày hôm sau","Cuối tuần này","Trước 5 giờ chiều hôm nay","Đầu tuần tới"],answer:2},
+    // Hội thoại 2
+    {passage:"Khách: Xin chào, tôi muốn đặt phòng cho 2 đêm cuối tuần này.\nLễ tân: Dạ chào anh. Hiện còn phòng Deluxe 1.200.000đ/đêm và Suite 2.500.000đ/đêm.\nKhách: Phòng Deluxe có view biển không?\nLễ tân: Dạ có, phòng Deluxe tầng cao đều có view biển.",q:"Khách muốn đặt phòng trong bao nhiêu đêm?",opts:["1 đêm","2 đêm","3 đêm","4 đêm"],answer:1},
+    {passage:"Khách: Xin chào, tôi muốn đặt phòng cho 2 đêm cuối tuần này.\nLễ tân: Dạ chào anh. Hiện còn phòng Deluxe 1.200.000đ/đêm và Suite 2.500.000đ/đêm.\nKhách: Phòng Deluxe có view biển không?\nLễ tân: Dạ có, phòng Deluxe tầng cao đều có view biển.",q:"Giá phòng Deluxe mỗi đêm là bao nhiêu?",opts:["900.000đ","1.200.000đ","1.500.000đ","2.500.000đ"],answer:1},
+    {passage:"Khách: Xin chào, tôi muốn đặt phòng cho 2 đêm cuối tuần này.\nLễ tân: Dạ chào anh. Hiện còn phòng Deluxe 1.200.000đ/đêm và Suite 2.500.000đ/đêm.\nKhách: Phòng Deluxe có view biển không?\nLễ tân: Dạ có, phòng Deluxe tầng cao đều có view biển.",q:"Điều gì đặc biệt về phòng Deluxe tầng cao?",opts:["Diện tích rộng hơn","Có bồn tắm riêng","Có tầm nhìn ra biển","Giá ưu đãi hơn"],answer:2},
+    // Hội thoại 3
+    {passage:"Phúc: Minh ơi, em đã xem kế hoạch teambuilding chưa?\nMinh: Rồi anh. Em thấy ngân sách hơi ít so với số người.\nPhúc: Đúng rồi. Chúng ta 80 người mà ngân sách chỉ 40 triệu.\nMinh: Em nghĩ nên xin thêm ít nhất 10 triệu để đảm bảo chất lượng.",q:"Họ đang thảo luận về vấn đề gì?",opts:["Kế hoạch đào tạo nhân viên","Ngân sách cho teambuilding","Địa điểm tổ chức hội nghị","Số lượng tuyển dụng"],answer:1},
+    {passage:"Phúc: Minh ơi, em đã xem kế hoạch teambuilding chưa?\nMinh: Rồi anh. Em thấy ngân sách hơi ít so với số người.\nPhúc: Đúng rồi. Chúng ta 80 người mà ngân sách chỉ 40 triệu.\nMinh: Em nghĩ nên xin thêm ít nhất 10 triệu để đảm bảo chất lượng.",q:"Minh đề xuất cần thêm bao nhiêu tiền?",opts:["5 triệu","10 triệu","15 triệu","20 triệu"],answer:1},
+    {passage:"Phúc: Minh ơi, em đã xem kế hoạch teambuilding chưa?\nMinh: Rồi anh. Em thấy ngân sách hơi ít so với số người.\nPhúc: Đúng rồi. Chúng ta 80 người mà ngân sách chỉ 40 triệu.\nMinh: Em nghĩ nên xin thêm ít nhất 10 triệu để đảm bảo chất lượng.",q:"Sự kiện dự kiến có bao nhiêu người?",opts:["50 người","60 người","80 người","100 người"],answer:2},
+    // Hội thoại 4
+    {passage:"NV: Anh ơi, hệ thống đặt hàng online bị lỗi, khách không thanh toán được.\nQL: Lỗi gì vậy em?\nNV: Hình như cổng thanh toán bị gián đoạn. IT đang xử lý nhưng chưa biết bao giờ xong.\nQL: Thông báo cho khách và hướng dẫn họ chuyển khoản trực tiếp tạm thời nhé.",q:"Vấn đề đang xảy ra là gì?",opts:["Trang web không truy cập được","Cổng thanh toán bị lỗi","Không thêm được vào giỏ hàng","Hệ thống đăng nhập lỗi"],answer:1},
+    {passage:"NV: Anh ơi, hệ thống đặt hàng online bị lỗi, khách không thanh toán được.\nQL: Lỗi gì vậy em?\nNV: Hình như cổng thanh toán bị gián đoạn. IT đang xử lý nhưng chưa biết bao giờ xong.\nQL: Thông báo cho khách và hướng dẫn họ chuyển khoản trực tiếp tạm thời nhé.",q:"Quản lý yêu cầu giải quyết tạm thời bằng cách nào?",opts:["Tắt hệ thống đặt hàng","Hướng dẫn khách chuyển khoản trực tiếp","Hoàn tiền tất cả đơn hàng","Liên hệ nhà cung cấp"],answer:1},
+    {passage:"NV: Anh ơi, hệ thống đặt hàng online bị lỗi, khách không thanh toán được.\nQL: Lỗi gì vậy em?\nNV: Hình như cổng thanh toán bị gián đoạn. IT đang xử lý nhưng chưa biết bao giờ xong.\nQL: Thông báo cho khách và hướng dẫn họ chuyển khoản trực tiếp tạm thời nhé.",q:"Ai đang xử lý vấn đề kỹ thuật này?",opts:["Bộ phận kinh doanh","Bộ phận IT","Quản lý trực tiếp","Nhà cung cấp ngoài"],answer:1}
+  ]},
+  {id:"P4",name:"Part 4: Bài nói / Thông báo ngắn",section:"listening",
+   instruction:"Đọc đoạn thông báo/bài nói và trả lời câu hỏi. [Đề thật: nghe audio một lần, đọc câu hỏi trên giấy]",
+   stats:["8 câu","4 bài × 2 câu","~10 phút"],
+   questions:[
+    {passage:"📢 Kính chào quý khách tại Hà Nội Plaza. Từ 15:00–15:30 hôm nay, thang máy số 3 tạm dừng để bảo trì định kỳ. Quý khách vui lòng sử dụng thang máy số 1, 2 hoặc thang cuốn. Xin lỗi vì sự bất tiện.",q:"Tại sao thang máy số 3 dừng hoạt động?",opts:["Bị hỏng hóc","Bảo trì định kỳ","Quá tải hành khách","Đang nâng cấp"],answer:1},
+    {passage:"📢 Kính chào quý khách tại Hà Nội Plaza. Từ 15:00–15:30 hôm nay, thang máy số 3 tạm dừng để bảo trì định kỳ. Quý khách vui lòng sử dụng thang máy số 1, 2 hoặc thang cuốn. Xin lỗi vì sự bất tiện.",q:"Khách hàng được hướng dẫn dùng phương tiện nào?",opts:["Đợi tại sảnh tầng 1","Thang máy số 1, 2 hoặc thang cuốn","Liên hệ nhân viên hỗ trợ","Cầu thang bộ"],answer:1},
+    {passage:"🎤 Kính thưa đồng nghiệp, chúng ta vừa hoàn thành mục tiêu doanh số quý 3 trước 2 tuần so với kế hoạch. Ban lãnh đạo quyết định trao thưởng cho các phòng ban hoàn thành chỉ tiêu. Lễ trao thưởng vào thứ Sáu tuần tới.",q:"Tại sao người nói cảm thấy vui mừng?",opts:["Công ty có khách hàng mới","Mục tiêu doanh số đạt trước hạn","Nhân viên mới vừa được tuyển","Công ty nhận được giải thưởng"],answer:1},
+    {passage:"🎤 Kính thưa đồng nghiệp, chúng ta vừa hoàn thành mục tiêu doanh số quý 3 trước 2 tuần so với kế hoạch. Ban lãnh đạo quyết định trao thưởng cho các phòng ban hoàn thành chỉ tiêu. Lễ trao thưởng vào thứ Sáu tuần tới.",q:"Sự kiện trao thưởng diễn ra khi nào?",opts:["Ngày hôm nay","Thứ Tư tuần này","Thứ Sáu tuần tới","Cuối tháng này"],answer:2},
+    {passage:"📻 Bản tin giao thông: Đường Nguyễn Trãi từ Ngã Tư Sở đến Hà Đông đang ùn tắc nghiêm trọng do tai nạn giao thông. Dự kiến kéo dài đến 9 giờ sáng. Người dân nên đi đường Trường Chinh hoặc Lê Văn Lương thay thế.",q:"Nguyên nhân gây ùn tắc là gì?",opts:["Đường đang sửa chữa","Sự kiện thể thao","Tai nạn giao thông","Mưa to gây ngập"],answer:2},
+    {passage:"📻 Bản tin giao thông: Đường Nguyễn Trãi từ Ngã Tư Sở đến Hà Đông đang ùn tắc nghiêm trọng do tai nạn giao thông. Dự kiến kéo dài đến 9 giờ sáng. Người dân nên đi đường Trường Chinh hoặc Lê Văn Lương thay thế.",q:"Ùn tắc dự kiến kết thúc lúc mấy giờ?",opts:["7 giờ sáng","8 giờ sáng","9 giờ sáng","10 giờ sáng"],answer:2},
+    {passage:"📣 Kính gửi toàn thể nhân viên, công ty tổ chức khám sức khỏe định kỳ ngày 20 tháng này tại Hội trường tầng 1, từ 8 giờ sáng. Đây là quyền lợi miễn phí cho nhân viên chính thức. Vui lòng đăng ký với phòng Hành chính trước ngày 15.",q:"Sự kiện được đề cập là gì?",opts:["Hội nghị khách hàng","Khám sức khỏe định kỳ","Lễ tổng kết năm","Buổi đào tạo nội bộ"],answer:1},
+    {passage:"📣 Kính gửi toàn thể nhân viên, công ty tổ chức khám sức khỏe định kỳ ngày 20 tháng này tại Hội trường tầng 1, từ 8 giờ sáng. Đây là quyền lợi miễn phí cho nhân viên chính thức. Vui lòng đăng ký với phòng Hành chính trước ngày 15.",q:"Nhân viên cần làm gì trước ngày 15?",opts:["Nộp báo cáo sức khỏe","Đăng ký với phòng Hành chính","Thanh toán phí khám","Đến trực tiếp Hội trường"],answer:1}
+  ]},
+  {id:"P5",name:"Part 5: Hoàn thành câu",section:"reading",
+   instruction:"Chọn từ hoặc cụm từ phù hợp nhất (A, B, C, D) điền vào chỗ trống. Kiểm tra cả ngữ pháp lẫn nghĩa.",
+   stats:["15 câu","~10 phút"],
+   questions:[
+    {q:"Công ty chúng tôi sẽ tổ chức hội nghị thường niên _______ tháng tới.",opts:["vào","trong","từ","đến"],answer:0},
+    {q:"Tất cả nhân viên _______ điền vào mẫu đăng ký trước thứ Sáu.",opts:["nên","cần phải","có thể","muốn"],answer:1},
+    {q:"Báo cáo tài chính quý này _______ bởi phòng kế toán vào tuần trước.",opts:["chuẩn bị","đã được chuẩn bị","sẽ chuẩn bị","đang chuẩn bị"],answer:1},
+    {q:"Giám đốc _______ với khách hàng từ sáng đến giờ nên chưa họp được.",opts:["gặp","đã gặp","đang gặp","sắp gặp"],answer:2},
+    {q:"Công ty _______ mở rộng hoạt động sang thị trường Đông Nam Á vào năm tới.",opts:["đã","đang","sẽ","từng"],answer:2},
+    {q:"Kết quả kinh doanh quý 3 _______ kỳ vọng của ban lãnh đạo.",opts:["vượt qua","dưới","bằng","theo"],answer:0},
+    {q:"Cuộc họp bị hoãn lại _______ giám đốc phải đi công tác đột xuất.",opts:["vì","mặc dù","nếu","khi"],answer:0},
+    {q:"Nhân viên mới sẽ được _______ trong 2 tuần đầu tiên làm việc.",opts:["đào tạo","thăng chức","khen thưởng","phỏng vấn"],answer:0},
+    {q:"_______ ý kiến của khách hàng, chúng tôi đã cải thiện dịch vụ đáng kể.",opts:["Dựa trên","Mặc dù","Vì vậy","Thay vì"],answer:0},
+    {q:"Tất cả chi nhánh phải nộp báo cáo _______ ngày 31 tháng này.",opts:["trước","trong","sau","từ"],answer:0},
+    {q:"Đơn đặt hàng của quý khách đã được _______ và sẽ giao trong 3–5 ngày làm việc.",opts:["xác nhận","hủy bỏ","tạm dừng","chỉnh sửa"],answer:0},
+    {q:"Phần mềm này _______ sử dụng mà không cần cài đặt thêm ứng dụng nào.",opts:["có thể được","không thể","nên","phải"],answer:0},
+    {q:"Mặc dù giá nguyên liệu tăng, công ty _______ duy trì mức giá bán hiện tại.",opts:["vẫn quyết định","không","sẽ không","đã không"],answer:0},
+    {q:"Phòng nhân sự đang tuyển _______ cho vị trí kế toán trưởng.",opts:["ứng viên","khách hàng","đối tác","nhà cung cấp"],answer:0},
+    {q:"_______ bạn gặp khó khăn, hãy liên hệ ngay bộ phận hỗ trợ kỹ thuật.",opts:["Nếu","Vì","Mặc dù","Khi nào"],answer:0}
+  ]},
+  {id:"P6",name:"Part 6: Hoàn thành đoạn văn",section:"reading",
+   instruction:"Đọc đoạn văn và chọn từ/cụm từ phù hợp nhất cho mỗi chỗ trống. Chú ý ngữ nghĩa toàn đoạn.",
+   stats:["8 câu","4 đoạn × 2 câu","~10 phút"],
+   questions:[
+    {passage:"Kính gửi Anh Minh,\n\nTôi muốn xác nhận lịch họp vào thứ Tư tuần tới lúc 10 giờ sáng. ___(1)___, chúng ta sẽ thảo luận về kế hoạch marketing quý 4. ___(2)___ tham dự cuộc họp, xin vui lòng chuẩn bị báo cáo ngân sách.\n\nTrân trọng,\nChị Hoa",q:"(1) Điền vào chỗ trống thứ nhất:",opts:["Trong buổi đó","Mặc dù vậy","Tuy nhiên","Vì thế"],answer:0},
+    {passage:"Kính gửi Anh Minh,\n\nTôi muốn xác nhận lịch họp vào thứ Tư tuần tới lúc 10 giờ sáng. ___(1)___, chúng ta sẽ thảo luận về kế hoạch marketing quý 4. ___(2)___ tham dự cuộc họp, xin vui lòng chuẩn bị báo cáo ngân sách.\n\nTrân trọng,\nChị Hoa",q:"(2) Điền vào chỗ trống thứ hai:",opts:["Để chuẩn bị cho","Vì không thể","Sau khi","Thay vì"],answer:0},
+    {passage:"Thông báo nội bộ:\n\nCông ty sẽ ___(3)___ hệ thống chấm công điện tử mới từ đầu tháng tới. Hệ thống mới dùng nhận dạng khuôn mặt, ___(4)___ chính xác và tiện lợi hơn hệ thống thẻ từ hiện tại. Bộ phận IT sẽ hướng dẫn trong tuần này.",q:"(3) Điền vào chỗ trống thứ ba:",opts:["triển khai","hủy bỏ","mua lại","nghiên cứu"],answer:0},
+    {passage:"Thông báo nội bộ:\n\nCông ty sẽ ___(3)___ hệ thống chấm công điện tử mới từ đầu tháng tới. Hệ thống mới dùng nhận dạng khuôn mặt, ___(4)___ chính xác và tiện lợi hơn hệ thống thẻ từ hiện tại. Bộ phận IT sẽ hướng dẫn trong tuần này.",q:"(4) Điền vào chỗ trống thứ tư:",opts:["giúp","vì vậy","mặc dù","tuy nhiên"],answer:0},
+    {passage:"Kính gửi Quý Khách Hàng,\n\nChúng tôi rất tiếc khi biết đơn hàng của quý khách bị giao ___(5)___. Chúng tôi đã điều tra và xác định nguyên nhân là lỗi hệ thống. Chúng tôi cam kết ___(6)___ tình trạng tương tự không xảy ra trong tương lai.",q:"(5) Điền vào chỗ trống thứ năm:",opts:["trễ hạn","đúng hạn","quá sớm","miễn phí"],answer:0},
+    {passage:"Kính gửi Quý Khách Hàng,\n\nChúng tôi rất tiếc khi biết đơn hàng của quý khách bị giao ___(5)___. Chúng tôi đã điều tra và xác định nguyên nhân là lỗi hệ thống. Chúng tôi cam kết ___(6)___ tình trạng tương tự không xảy ra trong tương lai.",q:"(6) Điền vào chỗ trống thứ sáu:",opts:["đảm bảo","hy vọng","lo ngại","yêu cầu"],answer:0},
+    {passage:"Báo cáo tháng:\n\nDoanh thu tháng 9 ___(7)___ 15% so với cùng kỳ năm ngoái. Sự tăng trưởng chủ yếu đến từ ___(8)___ mảng sản phẩm công nghệ. Chúng ta cần duy trì đà tăng này trong quý 4.",q:"(7) Điền vào chỗ trống thứ bảy:",opts:["tăng","giảm","duy trì","mất"],answer:0},
+    {passage:"Báo cáo tháng:\n\nDoanh thu tháng 9 ___(7)___ 15% so với cùng kỳ năm ngoái. Sự tăng trưởng chủ yếu đến từ ___(8)___ mảng sản phẩm công nghệ. Chúng ta cần duy trì đà tăng này trong quý 4.",q:"(8) Điền vào chỗ trống thứ tám:",opts:["sự bứt phá của","sự sụt giảm của","sự ổn định của","vấn đề của"],answer:0}
+  ]},
+  {id:"P7",name:"Part 7: Đọc hiểu",section:"reading",
+   instruction:"Đọc kỹ văn bản và trả lời câu hỏi. Bao gồm email, thông báo, quảng cáo tuyển dụng và báo cáo.",
+   stats:["12 câu","4 bài × 3 câu","~20 phút"],
+   questions:[
+    // Bài 1 – Email
+    {passage:"📧 Từ: hung@techvn.com | Đến: toan@techvn.com\nChủ đề: Lịch training phần mềm mới\n\nAnh Toàn ơi, buổi training về phần mềm quản lý dự án mới diễn ra vào Thứ Ba 15/10 tại phòng họp A, lúc 9:00 sáng. Toàn bộ nhóm cần tham dự. Anh nhớ mang laptop để thực hành trực tiếp.\n\nAnh vui lòng chia sẻ thông tin này với thành viên trong nhóm trước thứ Sáu tuần này.\n\nTrân trọng, Hùng",q:"Buổi training diễn ra ở đâu?",opts:["Phòng họp B","Phòng họp A","Văn phòng chính","Online qua Zoom"],answer:1},
+    {passage:"📧 Từ: hung@techvn.com | Đến: toan@techvn.com\nChủ đề: Lịch training phần mềm mới\n\nAnh Toàn ơi, buổi training về phần mềm quản lý dự án mới diễn ra vào Thứ Ba 15/10 tại phòng họp A, lúc 9:00 sáng. Toàn bộ nhóm cần tham dự. Anh nhớ mang laptop để thực hành trực tiếp.\n\nAnh vui lòng chia sẻ thông tin này với thành viên trong nhóm trước thứ Sáu tuần này.\n\nTrân trọng, Hùng",q:"Anh Toàn cần làm gì trước thứ Sáu?",opts:["Chuẩn bị tài liệu training","Thông báo cho các thành viên trong nhóm","Đặt phòng họp","Kiểm tra phần mềm mới"],answer:1},
+    {passage:"📧 Từ: hung@techvn.com | Đến: toan@techvn.com\nChủ đề: Lịch training phần mềm mới\n\nAnh Toàn ơi, buổi training về phần mềm quản lý dự án mới diễn ra vào Thứ Ba 15/10 tại phòng họp A, lúc 9:00 sáng. Toàn bộ nhóm cần tham dự. Anh nhớ mang laptop để thực hành trực tiếp.\n\nAnh vui lòng chia sẻ thông tin này với thành viên trong nhóm trước thứ Sáu tuần này.\n\nTrân trọng, Hùng",q:"Người tham dự cần mang theo gì?",opts:["Tài liệu in sẵn","Máy tính cá nhân (laptop)","Điện thoại thông minh","Thẻ nhân viên"],answer:1},
+    // Bài 2 – Tuyển dụng
+    {passage:"🏢 TUYỂN DỤNG – CÔNG TY STAR EDU\nVị trí: Giảng viên TOEIC | Số lượng: 3 người\nYêu cầu: Bằng đại học trở lên (ưu tiên Sư phạm Tiếng Anh) · TOEIC ≥ 850 · ≥ 2 năm kinh nghiệm giảng dạy · Nhiệt tình, có trách nhiệm\nQuyền lợi: Lương 15–25 triệu/tháng · Đào tạo phương pháp · Bảo hiểm đầy đủ\nHạn nộp: 30/10 | Email: hr@staredu.vn",q:"Điểm TOEIC tối thiểu yêu cầu là bao nhiêu?",opts:["750 điểm","800 điểm","850 điểm","900 điểm"],answer:2},
+    {passage:"🏢 TUYỂN DỤNG – CÔNG TY STAR EDU\nVị trí: Giảng viên TOEIC | Số lượng: 3 người\nYêu cầu: Bằng đại học trở lên (ưu tiên Sư phạm Tiếng Anh) · TOEIC ≥ 850 · ≥ 2 năm kinh nghiệm giảng dạy · Nhiệt tình, có trách nhiệm\nQuyền lợi: Lương 15–25 triệu/tháng · Đào tạo phương pháp · Bảo hiểm đầy đủ\nHạn nộp: 30/10 | Email: hr@staredu.vn",q:"Quyền lợi nào KHÔNG được đề cập?",opts:["Lương cạnh tranh","Đào tạo phương pháp giảng dạy","Chế độ bảo hiểm","Thưởng cuối năm"],answer:3},
+    {passage:"🏢 TUYỂN DỤNG – CÔNG TY STAR EDU\nVị trí: Giảng viên TOEIC | Số lượng: 3 người\nYêu cầu: Bằng đại học trở lên (ưu tiên Sư phạm Tiếng Anh) · TOEIC ≥ 850 · ≥ 2 năm kinh nghiệm giảng dạy · Nhiệt tình, có trách nhiệm\nQuyền lợi: Lương 15–25 triệu/tháng · Đào tạo phương pháp · Bảo hiểm đầy đủ\nHạn nộp: 30/10 | Email: hr@staredu.vn",q:"Ứng viên liên hệ ứng tuyển qua đâu?",opts:["Gọi điện trực tiếp","Nộp hồ sơ trực tiếp","Gửi email hr@staredu.vn","Đăng ký qua website"],answer:2},
+    // Bài 3 – Chính sách
+    {passage:"📋 Chính sách WFH – Công ty ABC (hiệu lực 01/01 năm tới)\n1. WFH tối đa 2 ngày/tuần\n2. Giờ cốt lõi bắt buộc: 9:00–15:00 (có mặt hoặc online)\n3. Ngoài giờ cốt lõi: tự sắp xếp (6:00–9:00 và 15:00–20:00)\n4. Báo cáo tiến độ hàng ngày qua hệ thống\n5. Họp nhóm mỗi thứ Hai trực tiếp tại văn phòng",q:"Nhân viên được WFH tối đa bao nhiêu ngày/tuần?",opts:["1 ngày","2 ngày","3 ngày","5 ngày"],answer:1},
+    {passage:"📋 Chính sách WFH – Công ty ABC (hiệu lực 01/01 năm tới)\n1. WFH tối đa 2 ngày/tuần\n2. Giờ cốt lõi bắt buộc: 9:00–15:00 (có mặt hoặc online)\n3. Ngoài giờ cốt lõi: tự sắp xếp (6:00–9:00 và 15:00–20:00)\n4. Báo cáo tiến độ hàng ngày qua hệ thống\n5. Họp nhóm mỗi thứ Hai trực tiếp tại văn phòng",q:"Nhân viên BẮT BUỘC có mặt/online trong khoảng thời gian nào?",opts:["6:00–9:00","9:00–15:00","15:00–20:00","8:00–17:00"],answer:1},
+    {passage:"📋 Chính sách WFH – Công ty ABC (hiệu lực 01/01 năm tới)\n1. WFH tối đa 2 ngày/tuần\n2. Giờ cốt lõi bắt buộc: 9:00–15:00 (có mặt hoặc online)\n3. Ngoài giờ cốt lõi: tự sắp xếp (6:00–9:00 và 15:00–20:00)\n4. Báo cáo tiến độ hàng ngày qua hệ thống\n5. Họp nhóm mỗi thứ Hai trực tiếp tại văn phòng",q:"Họp nhóm hàng tuần vào ngày nào?",opts:["Thứ Sáu","Thứ Tư","Thứ Hai","Thứ Ba"],answer:2},
+    // Bài 4 – Báo cáo
+    {passage:"📊 Báo cáo TMĐT Việt Nam:\nTổng giá trị giao dịch nửa đầu năm đạt 13,2 tỷ USD, tăng 18% so cùng kỳ năm ngoái. FMCG và thời trang dẫn đầu. FashionVN ghi nhận doanh số online chiếm 60% tổng doanh thu (năm ngoái 40%). Công ty đang đầu tư mạnh vào logistics và trải nghiệm người dùng.",q:"Tổng giá trị giao dịch TMĐT đạt bao nhiêu?",opts:["11,2 tỷ USD","12,5 tỷ USD","13,2 tỷ USD","15 tỷ USD"],answer:2},
+    {passage:"📊 Báo cáo TMĐT Việt Nam:\nTổng giá trị giao dịch nửa đầu năm đạt 13,2 tỷ USD, tăng 18% so cùng kỳ năm ngoái. FMCG và thời trang dẫn đầu. FashionVN ghi nhận doanh số online chiếm 60% tổng doanh thu (năm ngoái 40%). Công ty đang đầu tư mạnh vào logistics và trải nghiệm người dùng.",q:"Doanh số online của FashionVN chiếm bao nhiêu % trong năm nay?",opts:["40%","50%","60%","70%"],answer:2},
+    {passage:"📊 Báo cáo TMĐT Việt Nam:\nTổng giá trị giao dịch nửa đầu năm đạt 13,2 tỷ USD, tăng 18% so cùng kỳ năm ngoái. FMCG và thời trang dẫn đầu. FashionVN ghi nhận doanh số online chiếm 60% tổng doanh thu (năm ngoái 40%). Công ty đang đầu tư mạnh vào logistics và trải nghiệm người dùng.",q:"FashionVN đang đầu tư vào những mảng nào?",opts:["Marketing và quảng cáo","Logistics và trải nghiệm người dùng","Mở rộng cửa hàng offline","Tuyển dụng nhân tài"],answer:1}
+  ]}
+];
+
+let allQ=[],partMap={};
+function buildQ(){
+  allQ=[];let i=0;
+  testParts.forEach(part=>{
+    let s=i;
+    part.questions.forEach(q=>{allQ.push({...q,partId:part.id,partName:part.name,section:part.section});i++;});
+    partMap[part.id]=[s,i-1];
+  });
+}
+
+let quizCurrent=0,quizScore=0,quizAnswered=false;
+let testAnswers={},timerInterval=null,timeLeft=120*60;
+const TOTAL=70;
+
+function startQuiz(){quizCurrent=0;quizScore=0;showScreen('quiz');renderQ();}
+
+function renderQ(){
+  const q=quizQuestions[quizCurrent];
+  document.getElementById('quiz-progress').style.width=(quizCurrent/quizQuestions.length*100)+'%';
+  document.getElementById('q-counter').textContent=`${quizCurrent+1} / ${quizQuestions.length}`;
+  document.getElementById('quiz-section-badge').textContent=q.section;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('explanation').style.display='none';
+  document.getElementById('btn-next').classList.remove('show');
+  const L=['A','B','C','D'];
+  const c=document.getElementById('options');c.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='option';
+    b.innerHTML=`<span class="opt-letter">${L[i]}</span>${o}`;
+    b.onclick=()=>selA(i);c.appendChild(b);
+  });
+  quizAnswered=false;
+}
+
+function selA(idx){
+  if(quizAnswered)return;quizAnswered=true;
+  const q=quizQuestions[quizCurrent];
+  document.querySelectorAll('.option').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer)b.classList.add('correct');
+    else if(i===idx)b.classList.add('wrong');
+  });
+  if(idx===q.answer)quizScore++;
+  document.getElementById('explanation').textContent='💡 '+q.explain;
+  document.getElementById('explanation').style.display='block';
+  const n=document.getElementById('btn-next');n.classList.add('show');
+  n.textContent=quizCurrent<quizQuestions.length-1?'Tiếp theo →':'Xem kết quả 🎉';
+}
+
+function nextQuestion(){
+  quizCurrent++;
+  if(quizCurrent>=quizQuestions.length)showQR();else renderQ();
+}
+
+function showQR(){
+  showScreen('quiz-result');
+  const pct=Math.round(quizScore/quizQuestions.length*100);
+  document.getElementById('score-ring').style.setProperty('--pct',pct);
+  document.getElementById('score-num').textContent=`${quizScore}/${quizQuestions.length}`;
+  let t,s;
+  if(pct>=80){t="🏆 Xuất sắc!";s="Bạn nắm rất vững cấu trúc đề TOEIC. Hãy thử sức với bài test mô phỏng 70 câu bên dưới!";}
+  else if(pct>=60){t="👍 Khá tốt!";s="Bạn đã nắm phần lớn cấu trúc. Xem lại câu sai rồi thực hành ngay với bài test nhé!";}
+  else{t="📖 Cần ôn thêm";s="Hãy ôn lại cấu trúc TOEIC. Bài test thực hành bên dưới sẽ giúp bạn hiểu rõ hơn qua thực tế!";}
+  document.getElementById('result-title').textContent=t;
+  document.getElementById('result-sub').textContent=s;
+}
+
+function startTest(){
+  buildQ();testAnswers={};timeLeft=120*60;
+  showScreen('test');renderSidebar();renderMain();startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    const m=String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const s=String(timeLeft%60).padStart(2,'0');
+    const el=document.getElementById('test-timer');
+    el.textContent=`${m}:${s}`;
+    el.className='test-timer'+(timeLeft<300?' urgent':'');
+    if(timeLeft<=0){clearInterval(timerInterval);submitTest();}
+  },1000);
+}
+
+function renderSidebar(){
+  const sb=document.getElementById('test-sidebar');sb.innerHTML='';
+  testParts.forEach(part=>{
+    const sec=document.createElement('div');sec.className='sidebar-section';
+    sec.innerHTML=`<h4>${part.id}</h4>`;
+    const grid=document.createElement('div');grid.className='q-grid';
+    const[s,e]=partMap[part.id];
+    for(let i=s;i<=e;i++){
+      const d=document.createElement('button');d.className='q-dot';d.id=`dot-${i}`;
+      d.textContent=i+1;
+      d.onclick=()=>document.getElementById(`tq-${i}`)?.scrollIntoView({behavior:'smooth',block:'start'});
+      grid.appendChild(d);
+    }
+    sec.appendChild(grid);sb.appendChild(sec);
+  });
+}
+
+function renderMain(){
+  const main=document.getElementById('test-main');main.innerHTML='';
+  let lastPart=null,lastPassage=null;
+  const L=['A','B','C','D'];
+  allQ.forEach((q,idx)=>{
+    if(q.partId!==lastPart){
+      const part=testParts.find(p=>p.id===q.partId);
+      const ph=document.createElement('div');ph.className='part-header';
+      ph.innerHTML=`<div class="part-label">${q.section==='listening'?'🎧 Phần Nghe':'📖 Phần Đọc'}</div>
+        <div class="part-title">${part.name}</div>
+        <div class="part-desc">${part.instruction}</div>
+        <div class="part-stats">${(part.stats||[]).map(s=>`<span class="part-stat">${s}</span>`).join('')}</div>`;
+      main.appendChild(ph);lastPart=q.partId;lastPassage=null;
+    }
+    if(q.passage&&q.passage!==lastPassage){
+      const pb=document.createElement('div');pb.className='passage-box';
+      const lbl=document.createElement('span');
+      lbl.style.cssText='display:block;font-size:12px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;font-weight:700';
+      lbl.textContent='📄 Văn bản / Hội thoại:';
+      const txt=document.createElement('div');
+      txt.innerHTML=q.passage.replace(/\n/g,'<br>');
+      pb.appendChild(lbl);pb.appendChild(txt);
+      main.appendChild(pb);lastPassage=q.passage;
+    }
+    // card
+    const card=document.createElement('div');card.className='test-question';card.id=`tq-${idx}`;
+    const qnum=document.createElement('div');qnum.className='test-q-num';qnum.textContent=`Câu ${idx+1}`;
+    const qtxt=document.createElement('div');qtxt.className='test-q-text';qtxt.textContent=q.q;
+    const optsWrap=document.createElement('div');optsWrap.className='test-options';optsWrap.id=`topts-${idx}`;
+    // Tạo từng button bằng createElement để tránh UA stylesheet flash
+    q.opts.forEach((o,oi)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='test-opt';
+      btn.style.fontWeight='500'; // ép cứng, không để UA quyết định
+      const lbl=document.createElement('span');
+      lbl.className='o-lbl';
+      lbl.textContent=L[oi];
+      const txt=document.createElement('span');
+      txt.style.cssText='font-weight:500;color:var(--navy)';
+      txt.textContent=o;
+      btn.appendChild(lbl);btn.appendChild(txt);
+      btn.addEventListener('click',()=>selT(idx,oi));
+      optsWrap.appendChild(btn);
+    });
+    card.appendChild(qnum);card.appendChild(qtxt);card.appendChild(optsWrap);
+    main.appendChild(card);
+  });
+}
+
+function selT(qi,oi){
+  testAnswers[qi]=oi;
+  const btns=document.querySelectorAll(`#topts-${qi} .test-opt`);
+  btns.forEach((btn,i)=>{
+    btn.className='test-opt'+(i===oi?' selected':'');
+    btn.style.fontWeight='500'; // giữ font-weight cố định, không để browser reset
+    const lbl=btn.querySelector('.o-lbl');
+    if(lbl){lbl.style.cssText=i===oi?'width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0':'width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:transparent;color:var(--gray);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0';}
+  });
+  const d=document.getElementById(`dot-${qi}`);if(d)d.className='q-dot answered';
+  document.getElementById('float-prog').textContent=`✅ ${Object.keys(testAnswers).length}/${TOTAL} câu`;
+}
+
+function confirmSubmit(){
+  const a=Object.keys(testAnswers).length;
+  if(a<TOTAL){
+    // Custom modal thay confirm() vì iframe chặn window.confirm
+    const overlay=document.createElement('div');
+    overlay.className='modal-overlay';
+    overlay.innerHTML=`<div class="modal-box">
+      <h3>⚠️ Chưa làm đủ câu</h3>
+      <p>Bạn mới làm <strong>${a}/${TOTAL} câu</strong>.<br>Bạn có chắc muốn nộp bài không?</p>
+      <div class="modal-btns">
+        <button class="modal-cancel" id="modal-cancel">Làm tiếp</button>
+        <button class="modal-confirm" id="modal-confirm">Nộp bài</button>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    document.getElementById('modal-cancel').onclick=()=>overlay.remove();
+    document.getElementById('modal-confirm').onclick=()=>{overlay.remove();submitTest();};
+  } else {
+    submitTest();
+  }
+}
+
+function submitTest(){
+  clearInterval(timerInterval);
+  const lT=allQ.filter(q=>q.section==='listening').length;
+  const rT=allQ.filter(q=>q.section==='reading').length;
+  let lC=0,rC=0;
+  allQ.forEach((q,i)=>{if(testAnswers[i]===q.answer){if(q.section==='listening')lC++;else rC++;}});
+  const lS=Math.round(lC/lT*495),rS=Math.round(rC/rT*495),tot=lS+rS;
+  let lv,lc;
+  if(tot>=860){lv="C1 – Thành thạo";lc='#1db87a';}
+  else if(tot>=730){lv="B2 – Trên trung bình";lc='#2a8fd0';}
+  else if(tot>=550){lv="B1 – Trung bình";lc='#e8a020';}
+  else if(tot>=400){lv="A2 – Sơ cấp";lc='#e8682a';}
+  else{lv="A1 – Cơ bản";lc='#e83a3a';}
+  const a=Object.keys(testAnswers).length,wr=a-lC-rC,un=TOTAL-a;
+  showScreen('test-result');
+  document.getElementById('big-result').innerHTML=`
+    <div style="font-size:12px;color:#8090b0;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">KẾT QUẢ BÀI TEST TOEIC MÔ PHỎNG</div>
+    <div class="toeic-score-display">${tot}<span>/990</span></div>
+    <div class="level-badge" style="background:${lc}22;color:${lc}">${lv}</div>
+    <div class="score-breakdown">
+      <div class="score-part"><div class="sp-num">${lS}</div><div class="sp-lbl">🎧 Phần Nghe</div><div class="sp-max">/ 495 &nbsp;|&nbsp; ${lC}/${lT} đúng</div></div>
+      <div class="score-part"><div class="sp-num">${rS}</div><div class="sp-lbl">📖 Phần Đọc</div><div class="sp-max">/ 495 &nbsp;|&nbsp; ${rC}/${rT} đúng</div></div>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center;margin:16px 0;flex-wrap:wrap">
+      <div style="text-align:center;padding:12px 20px;background:#e8faf3;border-radius:12px"><div style="font-size:22px;font-weight:800;color:#1db87a">${lC+rC}</div><div style="font-size:12px;color:#8090b0">Câu đúng</div></div>
+      <div style="text-align:center;padding:12px 20px;background:#fdf0f0;border-radius:12px"><div style="font-size:22px;font-weight:800;color:#e83a3a">${wr}</div><div style="font-size:12px;color:#8090b0">Câu sai</div></div>
+      <div style="text-align:center;padding:12px 20px;background:#f5f7fc;border-radius:12px"><div style="font-size:22px;font-weight:800;color:#8090b0">${un}</div><div style="font-size:12px;color:#8090b0">Chưa trả lời</div></div>
+    </div>
+    <p style="color:#8090b0;font-size:13px;line-height:1.7;margin-bottom:24px">⚠️ Lưu ý: Đây là bài test mô phỏng bằng tiếng Việt để hiểu cấu trúc đề. Điểm mang tính tham khảo – thang TOEIC thực tế tính theo chuẩn IRT phức tạp hơn.</p>
+    <div style="display:flex;gap:12px;flex-direction:column">
+      <button class="btn-test" onclick="reviewTest()">🔍 Xem đáp án chi tiết</button>
+      <button class="btn-secondary" style="width:100%" onclick="location.reload()">🏠 Về trang chủ</button>
+    </div>
+    <div id="review-area" style="margin-top:32px;text-align:left"></div>`;
+}
+
+function reviewTest(){
+  const ra=document.getElementById('review-area');if(!ra)return;
+  const L=['A','B','C','D'];
+  let html=`<h3 style="font-size:18px;font-weight:800;color:#0d1b3e;margin-bottom:16px">📋 Chi tiết đáp án từng câu</h3>`;
+  let lastPart=null;
+  allQ.forEach((q,idx)=>{
+    if(q.partId!==lastPart){
+      html+=`<div style="background:#0d1b3e;color:white;padding:10px 16px;border-radius:10px;margin:16px 0 8px;font-size:13px;font-weight:700">${q.partName}</div>`;
+      lastPart=q.partId;
+    }
+    const ua=testAnswers[idx];const ok=ua===q.answer;const un=ua===undefined;
+    html+=`<div style="padding:12px 14px;border-radius:10px;margin-bottom:8px;background:${ok?'#e8faf3':un?'#f5f5f5':'#fdf0f0'};border-left:4px solid ${ok?'#1db87a':un?'#ccc':'#e83a3a'}">
+      <div style="font-weight:700;font-size:13px;color:#0d1b3e;margin-bottom:3px">Câu ${idx+1}: ${ok?'✅':un?'⬜':'❌'}</div>
+      <div style="font-size:13px;color:#555;margin-bottom:4px">${q.q.substring(0,90)}${q.q.length>90?'...':''}</div>
+      <div style="font-size:13px">Đúng: <strong style="color:#1db87a">${L[q.answer]}. ${q.opts[q.answer]}</strong>${!ok&&!un?` &nbsp;|&nbsp; Bạn chọn: <strong style="color:#e83a3a">${L[ua]}. ${q.opts[ua]}</strong>`:''}</div>
+    </div>`;
+  });
+  ra.innerHTML=html;ra.scrollIntoView({behavior:'smooth'});
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
